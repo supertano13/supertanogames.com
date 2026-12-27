@@ -1,6 +1,6 @@
 import { getUser, logout, updateUser } from "@netlify/identity";
 import { carta, classeCarta } from "../src/carta.mjs";
-import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_LINK, nickValido, SFONDI } from "../src/profilo.mjs";
+import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_GIF, MAX_IMMAGINE, MAX_LINK, PEZZO, nickValido, SFONDI } from "../src/profilo.mjs";
 
 const q = (id) => document.getElementById(id);
 const stato = (t, errore = false) => { if (errore) scrollTo({ top: 0 }); q("stato").textContent = t; q("stato").classList.toggle("no", errore); };
@@ -34,7 +34,7 @@ else {
   const f = q("profilo").elements, ELENCHI = { font: FONT, nome: EFFETTI_NOME, cornice: CORNICI, carta: EFFETTI_CARTA, sfondo: SFONDI };
   if (admin) {
     document.querySelectorAll("[data-admin]").forEach((e) => { e.hidden = false; });
-    q("regole").textContent = "PNG, JPG o GIF, fino a 3 MB.";
+    q("regole").textContent = "PNG, JPG o GIF. Le GIF possono arrivare a 10 MB.";
     document.querySelector("[data-tipo=foto]").accept += ",.gif,image/gif";
     for (const [k, voci] of Object.entries(ELENCHI)) q(`x-${k}`).replaceChildren(...Object.entries(voci).map(([v, t]) => new Option(t, v, false, v === p.extra[k])));
     q("x-badge").innerHTML = Object.entries(BADGE).map(([v, t]) => `<label><input type="checkbox" value="${v}" ${p.extra.badge.includes(v) ? "checked" : ""}><span>${t}</span></label>`).join("");
@@ -54,11 +54,19 @@ else {
   q("profilo").addEventListener("input", anteprima);
 
   const statoFoto = (t, errore = false) => { q("stato-foto").textContent = t; q("stato-foto").classList.toggle("no", errore); };
-  async function immagine(metodo, tipo, body) {
-    const r = await fetch(`/api/immagini?tipo=${tipo}`, { method: metodo, body });
+  async function immagine(metodo, tipo, body, extra = "") {
+    const r = await fetch(`/api/immagini?tipo=${tipo}${extra}`, { method: metodo, body });
     const esito = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(esito.errore || "Non è andata a buon fine. Riprova.");
+    if ("ricevuto" in esito) return;
     io = esito; anteprima();
+  }
+  async function carica(tipo, file) {
+    if (file.size <= PEZZO) return immagine("POST", tipo, file);
+    for (let i = 0; i * PEZZO < file.size; i++) {
+      statoFoto(`Caricamento… ${Math.round((i * PEZZO * 100) / file.size)}%`);
+      await immagine("POST", tipo, file.slice(i * PEZZO, (i + 1) * PEZZO), `&pezzo=${i}&byte=${file.size}`);
+    }
   }
   document.querySelectorAll("[data-tipo]").forEach((campo) => campo.addEventListener("change", async () => {
     const file = campo.files[0], tipo = campo.dataset.tipo; campo.value = "";
@@ -67,9 +75,12 @@ else {
     statoFoto("Caricamento…");
     let pronto;
     try { pronto = await prepara(file, tipo); } catch { return statoFoto("Non riesco ad aprire questa immagine. Provane un'altra.", true); }
-    if (pronto.size > 3 * 1024 * 1024) return statoFoto("L'immagine supera i 3 MB.", true);
-    try { await immagine("POST", tipo, pronto); statoFoto(tipo === "foto" ? "Foto salvata." : "Banner salvato."); }
+    const gif = pronto.type === "image/gif";
+    if (pronto.size > (gif ? MAX_GIF : MAX_IMMAGINE)) return statoFoto(gif ? "La GIF supera i 10 MB." : "L'immagine supera i 3 MB.", true);
+    campo.disabled = true;
+    try { await carica(tipo, pronto); statoFoto(tipo === "foto" ? "Foto salvata." : "Banner salvato."); }
     catch (e) { statoFoto(e instanceof TypeError ? "Connessione non riuscita. Riprova." : e.message, true); }
+    finally { campo.disabled = false; }
   }));
   document.querySelectorAll("[data-togli]").forEach((b) => b.addEventListener("click", async () => {
     try { await immagine("DELETE", b.dataset.togli); statoFoto(b.dataset.togli === "foto" ? "Foto tolta." : "Banner tolto."); }

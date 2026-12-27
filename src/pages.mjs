@@ -102,7 +102,7 @@ export const PAGES = [
 <section class="panel" id="immagini" hidden>
   <div><h2 class="titoletto">Foto profilo</h2><p class="nota" id="regole">PNG o JPG. Evita foto del tuo viso o di altre persone: chiunque può vederla.</p>
   <div class="riga"><label class="btn black small carica">Carica foto<input type="file" data-tipo="foto" accept=".png,.jpg,.jpeg,image/png,image/jpeg"></label><button class="btn white small" type="button" data-togli="foto" hidden>Togli foto</button></div></div>
-  <div data-admin hidden><h2 class="titoletto">Banner</h2><p class="nota">PNG, JPG o GIF. Rende meglio se è largo tre volte l'altezza.</p>
+  <div data-admin hidden><h2 class="titoletto">Banner</h2><p class="nota">PNG, JPG o GIF (fino a 10 MB). Rende meglio se è largo tre volte l'altezza.</p>
   <div class="riga"><label class="btn black small carica">Carica banner<input type="file" data-tipo="banner" accept=".png,.jpg,.jpeg,.gif,image/png,image/jpeg,image/gif"></label><button class="btn white small" type="button" data-togli="banner" hidden>Togli banner</button></div></div>
   <p class="stato" id="stato-foto" role="status"></p>
 </section>

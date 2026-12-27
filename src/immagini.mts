@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
+import { MAX_GIF, PEZZO } from "./profilo.mjs";
 
 export const TIPI = ["foto", "banner"] as const;
 export type Tipo = (typeof TIPI)[number];
 export type Immagini = Partial<Record<Tipo, { url: string; gif: boolean }>>;
 export const MIME: Record<string, string> = { png: "image/png", jpg: "image/jpeg", gif: "image/gif" };
-export const MAX_BYTE = 3 * 1024 * 1024;
 
 export const archivio = () => getStore({ name: "immagini", consistency: "strong" });
 /** Codice pubblico di un utente: non permette di risalire al suo id. */
@@ -34,7 +34,17 @@ export async function elenco(di = ""): Promise<Map<string, Immagini>> {
   return mappa;
 }
 
+const chiavePezzo = (di: string, tipo: Tipo, i: number) => `pezzi/${di}/${tipo}.${i}`;
+export const salvaPezzo = (di: string, tipo: Tipo, i: number, dati: ArrayBuffer) => archivio().set(chiavePezzo(di, tipo, i), dati);
+export async function unisciPezzi(di: string, tipo: Tipo, quanti: number): Promise<ArrayBuffer | null> {
+  const pezzi = await Promise.all(Array.from({ length: quanti }, (_, i) => archivio().get(chiavePezzo(di, tipo, i), { type: "arrayBuffer" })));
+  return pezzi.includes(null as never) ? null : new Blob(pezzi).arrayBuffer();
+}
+export const togliPezzi = (di: string, tipo: Tipo) =>
+  Promise.all(Array.from({ length: Math.ceil(MAX_GIF / PEZZO) }, (_, i) => archivio().delete(chiavePezzo(di, tipo, i))));
+
 export async function togli(di: string, tipi: readonly Tipo[] = TIPI, tranne = "") {
   const a = archivio();
+  await Promise.all(tipi.map((t) => togliPezzi(di, t)));
   await Promise.all(tipi.flatMap((t) => Object.keys(MIME).filter((e) => e !== tranne).map((e) => a.delete(`${t}/${di}.${e}`))));
 }

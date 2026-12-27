@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { BlobsServer } from "@netlify/blobs/server";
 import { setEnvironmentContext } from "@netlify/blobs";
 import api from "../netlify/functions/immagini.mts";
-import { codice, elenco } from "../src/immagini.mts";
+import { archivio, codice, elenco } from "../src/immagini.mts";
 
 const S = "https://supertanogames.com", PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("dati")]), GIF = Buffer.from("GIF89a-dati");
 let server, dir;
@@ -47,4 +47,18 @@ test("caricare, vedere, sostituire e togliere", async () => {
   come("capo", "admin"); assert.equal((await chiama("DELETE", `?tipo=foto&di=${codice("u1")}`)).status, 200);
   assert.deepEqual([...(await elenco()).keys()], [codice("capo")]);
   assert.equal((await api(new Request(`${S}/immagini/foto/x.png`))).status, 404);
+});
+test("GIF fino a 10 MB, a pezzi e solo per gli admin", async () => {
+  const P = 3 * 1024 * 1024, g = Buffer.alloc(10 * 1024 * 1024, 7); GIF.copy(g);
+  const manda = (i, tipo = "foto", d = g, byte = g.length) => chiama("POST", `?tipo=${tipo}&pezzo=${i}&byte=${byte}`, d.subarray(i * P, (i + 1) * P));
+  come("u1"); assert.equal((await manda(0)).status, 403);
+  come("capo", "admin");
+  assert.equal((await manda(0, "foto", g, g.length + 1)).status, 413);
+  assert.equal((await manda(4)).status, 400);
+  assert.equal((await manda(0, "foto", Buffer.concat([PNG, g]))).status, 415);
+  assert.equal((await manda(3)).status, 409);
+  for (let i = 0; i < 3; i++) assert.deepEqual(await (await manda(i)).json(), { ricevuto: i });
+  const { foto } = await (await manda(3)).json(); assert.ok(foto.gif);
+  const r = await api(new Request(S + foto.url)); assert.ok(Buffer.from(await r.arrayBuffer()).equals(g));
+  assert.equal((await archivio().list({ prefix: "pezzi/" })).blobs.length, 0);
 });

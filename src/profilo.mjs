@@ -12,6 +12,11 @@ export const SFONDI = { chiaro: "Chiaro", notte: "Notte", tramonto: "Tramonto", 
 export const BADGE = { fondatore: "👑 Fondatore", staff: "🛡️ Staff", sviluppatore: "💻 Sviluppatore", grafico: "🎨 Grafico", musicista: "🎵 Musicista", tester: "🐞 Tester", streamer: "🎥 Streamer", vip: "💎 VIP" };
 export const MAX_LINK = 4;
 
+export const MB = 1024 * 1024;
+export const MAX_IMMAGINE = 3 * MB, MAX_GIF = 10 * MB;
+/** Netlify accetta circa 4,5 MB per richiesta: i file più grandi viaggiano a pezzi. */
+export const PEZZO = 3 * MB;
+
 const NICK = /^[\p{L}\p{N}][\p{L}\p{N}_. -]{1,18}[\p{L}\p{N}]$/u;
 const RISERVATI = /supertano|admin|moderator|staff|tinteractive/i;
 
