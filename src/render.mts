@@ -11,7 +11,7 @@ const S = ` | ${NAME}`;
 const LIVE = [
   { path: "/giochi", title: "Giochi" + S, description: "Tutti i giochi Roblox di supertano13, con visite e giocatori online in tempo reale." },
   { path: "/eventi", title: "Eventi" + S, description: "Gli eventi della community di supertano13." },
-  { path: "/profili", title: "Profili e classifica" + S, description: "I profili pubblici della community e la classifica dei mini giochi." },
+  { path: "/profili", title: "Profili" + S, description: "I profili pubblici della community." },
   { path: "/info", title: "Informazioni in tempo reale" + S, description: DESCRIPTION },
 ];
 const seo = (path: string) => LIVE.find((p) => p.path === path)!;
@@ -112,17 +112,12 @@ export function eventi(events: Evento[] | null): string {
 }
 
 export function profili(p: Profilo[] | null): string {
-  const top = (k: "corri" | "memory", ordine: number, unita: string) => {
-    const l = (p ?? []).filter((x) => x.punti[k]).sort((a, b) => ordine * (a.punti[k] - b.punti[k])).slice(0, 10);
-    return l.length ? `<ol class="classifica">${l.map((x) => `<li>${volto(x, true)}<span>${esc(x.nickname)}</span><b>${x.punti[k]} ${unita}</b></li>`).join("")}</ol>` : `<p>Ancora nessun record. <a href="/gioca">Fai il primo</a>.</p>`;
-  };
   const lista = p === null ? "<p>I profili non sono disponibili in questo momento.</p>" : p.length
     ? `<ul class="lista">${p.map((x) => `<li class="${classeCarta(x)}" data-codice="${x.codice}">${carta(x)}</li>`).join("\n")}</ul>`
     : "<p>Ancora nessun profilo pubblico. Il primo può essere il tuo.</p>";
   return pagina("/profili", "Profili", "Qui compare solo chi ha scelto di essere pubblico.", `<section><h2>Community</h2>${lista}
 <p style="margin-top:28px"><a class="btn black" href="/account">Il mio profilo</a></p>
-<p class="nota" style="margin-top:16px">Una foto o un testo non va bene? <a href="/contattaci">Segnalacelo</a> e lo togliamo.</p></section>
-<section id="classifica"><h2>Classifica</h2><div class="duecol" style="margin-top:28px"><div><h3>Corri Tano</h3>${top("corri", -1, "punti")}</div><div><h3>Memory</h3>${top("memory", 1, "mosse")}</div></div></section>`,
+<p class="nota" style="margin-top:16px">Una foto o un testo non va bene? <a href="/contattaci">Segnalacelo</a> e lo togliamo.</p></section>`,
     { noindex: true, modules: ["/js/profili.js"] });
 }
 

@@ -30,3 +30,11 @@
   from = "/dowload"
   to = "/scarica"
   status = 301
+[[redirects]]
+  from = "/pacman"
+  to = "/gioca#pacman"
+  status = 301
+[[redirects]]
+  from = "/t-rex"
+  to = "/gioca#t-rex"
+  status = 301

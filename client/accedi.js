@@ -67,5 +67,5 @@ try {
 } catch (err) {
   console.warn(err);
   if (location.hash.includes("token")) stato("Questo link è scaduto o già usato. Chiedine uno nuovo.", true);
-  else { q("modulo").hidden = q("linguette").hidden = q("persa").hidden = true; stato("I profili apriranno a breve. Nel frattempo puoi giocare: i record restano salvati in questo browser."); }
+  else { q("modulo").hidden = q("linguette").hidden = q("persa").hidden = true; stato("I profili apriranno a breve."); }
 }

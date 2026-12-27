@@ -7,6 +7,13 @@ const consenso = `<label class="ok"><input type="checkbox" name="consenso" requi
 const invia = `<button class="btn black">Invia</button><p class="stato" role="status"></p>`;
 
 const S = " | T Interactive Studios";
+/** Riquadro di un gioco del vecchio sito: si carica solo quando lo si avvia. */
+const gioco = (id, nome, testo, livelli, nota = "") => `<section class="gioco" id="${id}"><h2>${nome}</h2>
+  <p>${testo}</p>
+  <div class="schermo" data-schermo><p class="titolo">${nome}</p><div class="riga">${livelli.map(([t, l]) => `<button class="btn white" type="button" data-gioco="/giochi-web/${id}.html${l ? `?livello=${l}` : ""}" data-nome="${nome}">${t}</button>`).join("")}</div></div>
+  <div class="riga" data-comandi hidden><button class="btn black small" type="button" data-intero>Schermo intero</button><button class="btn white small" type="button" data-chiudi>Chiudi</button></div>${nota ? `\n  <p class="nota">${nota}</p>` : ""}
+</section>`;
+
 /** Pagine fisse. home e richiesta stanno in pages/*.html. */
 export const PAGES = [
   { path: "/", file: "home", title: "T Interactive Studios | Giochi, community e siti web", scripts: ["/script.js"],
@@ -46,18 +53,12 @@ export const PAGES = [
     main: pagina("Live", "La diretta va in onda su Twitch. Se il canale è spento, trovi i video su YouTube.", `<div class="schermo" id="schermo"><p>Il video viene caricato da Twitch, che può usare i propri cookie.</p><button class="btn white" id="avvia" type="button">Guarda la diretta</button></div>
 <div class="riga"><a class="btn black" href="https://www.twitch.tv/supertano13">Apri Twitch</a><a class="btn mist" href="https://www.youtube.com/@supertano13">Video su YouTube</a><a class="btn mist" href="https://www.tiktok.com/@supertano13">TikTok</a></div>`) },
 
-  { path: "/gioca", title: "Gioca nel browser" + S, description: "Due mini giochi gratis da giocare nel browser: Corri Tano e il memory dei giochi.", modules: ["/js/gioca.js"],
-    main: pagina("Gioca", "Due giochi veloci, senza installare niente. Con un profilo il tuo record entra in <a href=\"/profili#classifica\">classifica</a>.", `<section class="gioco"><h2>Corri Tano</h2>
-  <p>Salta gli ostacoli con la barra spaziatrice, la freccia su o un tocco.</p>
-  <canvas id="corri" width="960" height="360" tabindex="0" role="img" aria-label="Corri Tano: premi spazio per saltare"></canvas>
-  <div class="riga"><span>Punti <b id="c-punti">0</b></span><span>Record <b id="c-record">0</b></span><button class="btn black small" id="c-via" type="button">Inizia</button></div>
-</section>
-<section class="gioco"><h2>Memory dei giochi</h2>
-  <p>Trova le sei coppie con meno mosse possibile.</p>
-  <div class="memory" id="memory"></div>
-  <div class="riga"><span>Mosse <b id="m-mosse">0</b></span><span>Record <b id="m-record">nessuno</b></span><button class="btn black small" id="m-via" type="button">Mescola</button></div>
-  <p class="stato" id="m-stato" role="status"></p>
-</section>`) },
+  { path: "/gioca", title: "Gioca nel browser" + S, description: "I giochi del sito da giocare subito nel browser, gratis: Space Dodge, Pacman e T-Rex.", scripts: ["/gioca.js"],
+    main: pagina("Gioca", "I giochi del nostro primo sito, da giocare subito senza installare niente.", [
+      gioco("space-dodge", "Space Dodge", "Schiva gli ostacoli finché puoi. Muoviti con le frecce, o tieni premuto un lato dello schermo.", [["Facile", "facile"], ["Hard", "hard"], ["Impossibile", "impossibile"]]),
+      gioco("pacman", "Pacman", "Mangia tutti i puntini e scappa dai fantasmi. Usa le frecce, o scorri con il dito. N inizia una partita, P mette in pausa, S toglie i suoni.", [["Gioca"]], `Basato sul <a href="https://github.com/daleharvey/pacman">Pacman di Dale Harvey</a>.`),
+      gioco("t-rex", "T-Rex", "Salta i cactus con la barra spaziatrice, la freccia su o un tocco.", [["Gioca"]], "Basato sul gioco del dinosauro di Chromium."),
+    ].join("\n")) },
 
   { path: "/timer", title: "Conto alla rovescia" + S, description: "Crea un conto alla rovescia per la fine della scuola, un evento o un compleanno e condividilo con un link.", scripts: ["/timer.js"],
     main: pagina("Timer", "Quanto manca? Scegli una data e condividi il conto alla rovescia.", `<form class="maker panel" id="nuovo">
@@ -81,7 +82,7 @@ export const PAGES = [
 <p class="nota" style="margin-top:28px">Il pagamento avviene sul sito del servizio scelto. Se hai meno di 18 anni, chiedi prima a un genitore.</p>`) },
 
   { path: "/accedi", title: "Accedi" + S, description: "Accedi o crea il tuo profilo su supertanogames.com.", modules: ["/js/accedi.js"],
-    main: pagina("Accedi", "Con un profilo salvi i record e, se vuoi, compari nella community.", `<div class="panel" id="area">
+    main: pagina("Accedi", "Con un profilo puoi comparire nella community, se vuoi.", `<div class="panel" id="area">
   <div class="linguette" id="linguette"><button class="btn white small" type="button" data-modo="accedi" aria-pressed="true">Accedi</button><button class="btn white small" type="button" data-modo="registrati" aria-pressed="false">Registrati</button></div>
   <form class="maker" id="modulo">
     <label class="name" data-solo="registrati" hidden>Nickname pubblico<input id="nick" minlength="3" maxlength="20" autocomplete="off"><span class="nota">Non usare il tuo nome vero.</span></label>
@@ -112,7 +113,7 @@ export const PAGES = [
   <fieldset><legend>Avatar</legend><div class="scelte" id="avatar"></div></fieldset>
   <fieldset><legend>Colore</legend><div class="scelte" id="colori"></div></fieldset>
   <label class="name">Gioco preferito<select id="gioco"></select></label>
-  <label class="ok"><input type="checkbox" id="pubblico"><span>Mostra il mio profilo e i miei record nella pagina <a href="/profili">Profili</a>.</span></label>
+  <label class="ok"><input type="checkbox" id="pubblico"><span>Mostra il mio profilo nella pagina <a href="/profili">Profili</a>.</span></label>
   <div class="opzioni" data-admin hidden>
     <h2 class="titoletto">Opzioni admin</h2>
     <div class="two"><label class="name">Font del nome<select id="x-font"></select></label><label class="name">Effetto del nome<select id="x-nome"></select></label></div>
@@ -121,7 +122,6 @@ export const PAGES = [
     <fieldset><legend>Badge</legend><div class="chips" id="x-badge"></div></fieldset>
     <fieldset><legend>Collegamenti</legend><p class="nota">Fino a 4, con indirizzo https.</p><div id="x-link"></div></fieldset>
   </div>
-  <p id="record"></p>
   <button class="btn black">Salva</button>
 </form>
 <div class="riga" id="azioni" hidden><button class="btn mist" id="esci" type="button">Esci</button><button class="btn rosso" id="elimina" type="button">Elimina account</button></div>`, "stretto") },
@@ -140,7 +140,7 @@ export const PAGES = [
   { path: "/cookie", title: "Cookie" + S, description: "Cookie e memoria del browser usati da supertanogames.com.",
     main: pagina("Cookie", "Usiamo solo ciò che serve a far funzionare il sito.", `<div class="testo">
 <h2>Accesso</h2><p>Quando accedi, due cookie tecnici (nf_jwt e nf_refresh) ti tengono collegato. Senza accesso non vengono creati.</p>
-<h2>Memoria del browser</h2><p>I record dei giochi, i timer e la bozza della richiesta di un sito restano nel tuo browser. Puoi cancellarli dalle sue impostazioni.</p>
+<h2>Memoria del browser</h2><p>La scelta dei suoni di Pacman, i timer e la bozza della richiesta di un sito restano nel tuo browser. Puoi cancellarli dalle sue impostazioni.</p>
 <h2>Servizi esterni</h2><p>Il video della pagina Live viene caricato da Twitch solo quando lo avvii: da quel momento Twitch può usare i propri cookie.</p>
 <p>Non usiamo cookie pubblicitari.</p></div>`) },
 ];

@@ -58,14 +58,13 @@ test("fonti giù: pagine visibili e cache breve", async () => {
 test("profili: solo pubblici, confermati, non nascosti, senza dati personali", () => {
   const u = (nickname, x = {}, y = {}) => ({ id: "id-segreto", email: "a@b.it", name: "Mario Rossi", confirmedAt: "x", userMetadata: { nickname, pubblico: true, full_name: "Mario Rossi", ...x }, ...y });
   const l = pubblici([
-    u("Volpe", { bio: "<img onerror=x>", avatar: "<b>", colore: "red;x", punti: { corri: 120, memory: 9 } }), u("Privato", { pubblico: false }), u("Vero", { pubblico: "true" }),
-    u("Nascosto", {}, { roles: ["nascosto"] }), u("NonConf", {}, { confirmedAt: undefined }), u("Super_Tano13"), u("supertano13", {}, { roles: ["admin"] }), u("Baro", { punti: { corri: 1e9, memory: -1 } }), u("<script>"),
+    u("Volpe", { bio: "<img onerror=x>", avatar: "<b>", colore: "red;x" }), u("Privato", { pubblico: false }), u("Vero", { pubblico: "true" }),
+    u("Nascosto", {}, { roles: ["nascosto"] }), u("NonConf", {}, { confirmedAt: undefined }), u("Super_Tano13"), u("supertano13", {}, { roles: ["admin"] }), u("Baro", { punti: { corri: 1e9 } }), u("<script>"),
   ]);
   assert.deepEqual(l.map((p) => p.nickname), ["Volpe", "supertano13", "Baro"]);
-  assert.deepEqual(l[2].punti, { corri: 0, memory: 0 });
+  assert.ok(!("punti" in l[2]));
   const h = profili(l);
   for (const s of ["id-segreto", "a@b.it", "Mario", "<img onerror", "red;x"]) assert.ok(!h.includes(s), s);
-  assert.match(h, /120 punti/);
 });
 test("opzioni admin: ignorate per gli altri, ripulite per gli admin", () => {
   const extra = { font: "pixel", cornice: '"><script>', badge: ["staff", "falso"], link: [{ testo: "<b>Sito", url: "https://a.it/?x=\"" }, { testo: "No", url: "javascript:alert(1)" }] };
@@ -98,4 +97,12 @@ test("nessun link interno rotto", () => {
     for (const [, u] of readFileSync(`dist/${f}`, "utf8").matchAll(/(?:href|src)="(\/[^"#?]*)/g))
       assert.ok(u === "/" || vive.includes(u) || existsSync(`dist${u}`) || existsSync(`dist${u}.html`), `${f}: ${u}`);
   }
+});
+test("gioca: solo i giochi del vecchio sito, senza servizi esterni", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { PAGES } = await import("../src/pages.mjs");
+  const h = PAGES.find((p) => p.path === "/gioca").main;
+  const file = [...h.matchAll(/data-gioco="([^"?]+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(file)], ["/giochi-web/space-dodge.html", "/giochi-web/pacman.html", "/giochi-web/t-rex.html"]);
+  for (const f of new Set(file)) assert.doesNotMatch(await readFile(`static${f}`, "utf8"), /src="(https?:)?\/\/|facebook|twitter|jquery/i);
 });

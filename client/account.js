@@ -8,7 +8,6 @@ const esci = () => { try { localStorage.removeItem("connesso"); } catch {} locat
 const scelte = (id, nome, voci, scelta) => {
   q(id).innerHTML = voci.map((v, i) => `<label><input type="radio" name="${nome}" value="${v}" ${v === scelta ? "checked" : ""} aria-label="${nome === "colore" ? `Colore ${i + 1}` : v}"><span ${nome === "colore" ? `style="--c:${v}"` : ""}>${nome === "colore" ? "" : v}</span></label>`).join("");
 };
-const record = (p) => (p.corri || p.memory ? `Record: Corri Tano ${p.corri || "nessuno"}, memory ${p.memory ? `${p.memory} mosse` : "nessuno"}.` : "Nessun record ancora salvato.");
 
 /** Ridimensiona la foto nel browser: così diventa leggera e perde i dati nascosti, come la posizione. */
 async function prepara(file, tipo) {
@@ -27,7 +26,7 @@ else {
   let io = await fetch("/api/immagini").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const admin = io?.admin ?? utente.roles?.includes("admin") ?? false;
   const p = leggiProfilo(utente.userMetadata, admin, io ?? {});
-  q("nick").value = p.nickname; q("bio").value = p.bio; q("pubblico").checked = p.pubblico; q("record").textContent = record(p.punti);
+  q("nick").value = p.nickname; q("bio").value = p.bio; q("pubblico").checked = p.pubblico;
   scelte("avatar", "avatar", AVATAR, p.avatar); scelte("colori", "colore", COLORI, p.colore);
   q("gioco").replaceChildren(...GIOCHI.map((g) => new Option(g || "Nessuno", g, false, g === p.gioco)));
 
@@ -104,7 +103,7 @@ else {
   });
   q("esci").addEventListener("click", async () => { await logout().catch(() => {}); esci(); });
   q("elimina").addEventListener("click", async () => {
-    if (!confirm("Eliminare per sempre l'account e i record?")) return;
+    if (!confirm("Eliminare per sempre l'account?")) return;
     const r = await fetch("/api/elimina-account", { method: "POST" }).catch(() => null);
     if (!r?.ok) return stato("Eliminazione non riuscita. Riprova o scrivi a info@supertanogames.com.", true);
     await logout().catch(() => {}); esci();

@@ -21,7 +21,6 @@ const NICK = /^[\p{L}\p{N}][\p{L}\p{N}_. -]{1,18}[\p{L}\p{N}]$/u;
 const RISERVATI = /supertano|admin|moderator|staff|tinteractive/i;
 
 export const nickValido = (n, admin = false) => NICK.test(n) && (admin || !RISERVATI.test(n.replace(/[_. -]/g, "")));
-const intero = (v, max) => (Number.isInteger(v) && v > 0 && v <= max ? v : 0);
 const uno = (lista, v) => (lista.includes(v) ? v : lista[0]);
 const riga = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -54,7 +53,6 @@ export function leggiProfilo(meta = {}, admin = false, immagini = {}) {
     bio: riga(meta.bio, 140),
     avatar: uno(AVATAR, meta.avatar), colore: uno(COLORI, meta.colore), gioco: uno(GIOCHI, meta.gioco),
     pubblico: meta.pubblico === true,
-    punti: { corri: intero(meta.punti?.corri, 99999), memory: meta.punti?.memory >= 6 ? intero(meta.punti.memory, 999) : 0 },
     foto: foto && (admin || !foto.gif) ? foto.url : "",
     banner: admin && banner ? banner.url : "",
     extra: admin ? leggiExtra(meta.extra) : null,
