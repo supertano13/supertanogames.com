@@ -85,3 +85,4 @@ iframe.schermo{padding:0;display:block;background:#000}iframe.schermo:fullscreen
 @media(min-width:901px){.apertura .hero-grid{min-height:min(100vh,52vw,760px)}}
 .apertura .stage{padding-bottom:0}.apertura .tano{width:auto;height:clamp(100px,10.5vw,138px);right:4%;bottom:-14px}#crea .stage{padding-bottom:clamp(36px,6vw,90px)}#crea .m-cards{margin-right:0}
 #crea .hero-grid{padding-top:clamp(64px,7vw,100px);align-items:center}
+@media(max-width:600px){.azioni{flex-wrap:nowrap;gap:10px}.azioni .btn{flex:1 1 auto;padding:0 8px;font-size:clamp(15px,4.2vw,17px)}}
