@@ -9,7 +9,7 @@ export type Info = { games: Game[] | null; events: Evento[] | null; now: Date };
 
 const S = ` | ${NAME}`;
 const LIVE = [
-  { path: "/giochi", title: "Giochi" + S, description: "Tutti i giochi Roblox di supertano13, con visite e giocatori online in tempo reale." },
+  { path: "/giochi", title: "Tutti i giochi di Supertano13" + S, description: "Tutti i giochi di Supertano13 (T Interactive Studios): quelli su Roblox con visite e giocatori online in tempo reale, quelli per PC e quelli da giocare nel browser." },
   { path: "/eventi", title: "Eventi" + S, description: "Gli eventi della community di supertano13." },
   { path: "/profili", title: "Profili" + S, description: "I profili pubblici della community." },
   { path: "/info", title: "Informazioni in tempo reale" + S, description: DESCRIPTION },
@@ -99,8 +99,13 @@ export function giochi(games: Game[] | null, now: Date): string {
     const l = games!.filter((g) => g.owner === o);
     return l.length ? `<section><h2>${t}</h2><ul class="lista">${l.map(carta).join("\n")}</ul></section>` : "";
   };
-  return pagina("/giochi", "Giochi", `Visite e giocatori online arrivano da Roblox. Parkoure 2D si trova in <a href="/scarica">Scarica</a>.`,
-    games ? gruppo("gruppo", "I giochi dello studio") + gruppo("personale", "Esperimenti e primi giochi") + aggiornato(now) : riprova,
+  return pagina("/giochi", "Tutti i giochi di Supertano13", `Su Roblox, per PC e nel browser. Visite e giocatori online arrivano da Roblox.`,
+    (games ? gruppo("gruppo", "I giochi dello studio") + gruppo("personale", "Esperimenti e primi giochi") : riprova) + `<section class="testo"><h2>Per PC e nel browser</h2><ul>
+<li><a href="https://supertano13.itch.io/parkure-2d">Parkoure 2D</a>, per PC. Si scarica anche da <a href="/scarica">questo sito</a>.</li>
+<li><a href="/gioca#space-dodge">Space Dodge</a>, nel browser</li>
+<li><a href="/gioca#pacman">Pacman</a>, nel browser</li>
+<li><a href="/gioca#t-rex">T-Rex</a>, nel browser</li>
+</ul></section>` + (games ? aggiornato(now) : ""),
     { head: jsonLd([org, ...gamesLd(games)]) });
 }
 
