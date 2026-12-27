@@ -79,3 +79,7 @@ iframe.schermo{padding:0;display:block;background:#000}iframe.schermo:fullscreen
 .banner+.cornice-arcobaleno,.banner+.cornice-fuoco{box-shadow:none}
 .cornice-arcobaleno::before,.cornice-fuoco::before{z-index:auto;inset:-6px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
 .cornice-fuoco::before{filter:drop-shadow(0 0 5px #ff6a00)}
+.azioni{display:flex;flex-wrap:wrap;gap:12px}
+.vetrina{display:block;height:clamp(300px,42vw,580px);margin-right:14%;box-shadow:0 34px 70px -24px #001a7080}.vetrina b{font-size:clamp(26px,2.8vw,40px)}.vetrina span{right:26%}
+.apertura .tano{width:34%}#crea .stage{padding-bottom:clamp(36px,6vw,90px)}#crea .m-cards{margin-right:0}
+#crea .hero-grid{padding-top:clamp(64px,7vw,100px);align-items:center}

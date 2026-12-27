@@ -1,7 +1,7 @@
 export const SITE = "https://supertanogames.com";
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const MENU = [["/richiesta", "Crea un sito"], ["/giochi", "Giochi"], ["/gioca", "Gioca"], ["/eventi", "Eventi"], ["/live", "Live"], ["/profili", "Profili"], ["/contattaci", "Contatti"]];
+const MENU = [["/giochi", "Giochi"], ["/gioca", "Gioca"], ["/eventi", "Eventi"], ["/live", "Live"], ["/profili", "Profili"], ["/richiesta", "Crea un sito"], ["/contattaci", "Contatti"]];
 const SOCIAL = [["https://www.youtube.com/@supertano13", "YouTube"], ["https://discord.gg/9peNtKxvCc", "Discord"], ["https://www.tiktok.com/@supertano13", "TikTok"], ["https://www.twitch.tv/supertano13", "Twitch"], ["https://x.com/supertano13", "X"], ["https://www.roblox.com/it/communities/913728039/", "Roblox"], ["https://supertano13.itch.io/", "itch.io"]];
 const ALTRO = [["/scarica", "Scarica"], ["/timer", "Timer"], ["/dona", "Dona"], ["/lavora-con-noi", "Lavora con noi"], ["https://tchat.supertanogames.com/", "T Chat"], ["https://wix.supertanogames.com/", "Vecchio sito"], ["/info", "Dati in tempo reale"], ["/privacy", "Privacy"], ["/cookie", "Cookie"]];
 const links = (l, qui) => l.map(([h, t]) => `<a href="${h}"${h === qui ? ' aria-current="page"' : ""}>${t}</a>`).join("\n      ");
