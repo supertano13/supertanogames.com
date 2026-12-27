@@ -2,7 +2,7 @@ export const SITE = "https://supertanogames.com";
 export const WIX = "https://supertano013.wixsite.com/supertano13";
 export const NAME = "T Interactive Studios";
 export const DESCRIPTION =
-  "Il sito ufficiale di T Interactive Studios, conosciuto anche come Supertano13's games: giochi Roblox, mini giochi nel browser, eventi, live, profili della community e siti web su misura.";
+  "Il sito ufficiale di Supertano13 e del suo studio, T Interactive Studios, conosciuto anche come Supertano13's games: giochi Roblox, mini giochi nel browser, eventi, live, profili della community e siti web su misura.";
 export const EMAIL = "info@supertanogames.com";
 
 export const ROBLOX_GROUP = "913728039";

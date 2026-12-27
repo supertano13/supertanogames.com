@@ -14,9 +14,18 @@ const gioco = (id, nome, testo, livelli, nota = "") => `<section class="gioco" i
   <div class="riga" data-comandi hidden><button class="btn black small" type="button" data-intero>Schermo intero</button><button class="btn white small" type="button" data-chiudi>Chiudi</button></div>${nota ? `\n  <p class="nota">${nota}</p>` : ""}
 </section>`;
 
-/** Dice a Google che i due nomi indicano lo stesso sito. */
-const nomi = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", "@id": "https://supertanogames.com/#website", url: "https://supertanogames.com/",
-  name: "T Interactive Studios", alternateName: ["Supertano13's games", "Supertano¹³'s games", "supertano13", "supertanogames.com"], inLanguage: "it" })}</script>\n`;
+/** Canali ufficiali: gli stessi in src/config.mts. */
+const CANALI = [["YouTube", "https://www.youtube.com/@supertano13"], ["Twitch", "https://www.twitch.tv/supertano13"], ["TikTok", "https://www.tiktok.com/@supertano13"], ["X", "https://x.com/supertano13"],
+  ["itch.io", "https://supertano13.itch.io/"], ["Profilo Roblox", "https://www.roblox.com/it/users/7334959934/profile"]];
+const U = "https://supertanogames.com";
+/** Dice a motori e AI che nomi, studio e canali sono la stessa cosa. */
+const persona = { "@type": "Person", "@id": `${U}/#supertano13`, name: "Supertano13", alternateName: ["supertano13", "Supertano¹³"], url: `${U}/supertano13`, image: `${U}/img/supertano13.png`,
+  description: "Crea giochi Roblox con T Interactive Studios, il suo studio.", worksFor: { "@id": `${U}/#org` }, sameAs: CANALI.map(([, u]) => u) };
+const studio = { "@type": "Organization", "@id": `${U}/#org`, name: "T Interactive Studios", alternateName: ["Supertano13's games", "Supertano¹³'s games"], url: `${U}/`, logo: `${U}/img/favicon.png`,
+  email: "info@supertanogames.com", founder: { "@id": `${U}/#supertano13` }, sameAs: ["https://www.roblox.com/it/communities/913728039/", "https://discord.gg/9peNtKxvCc"] };
+const sito = { "@type": "WebSite", "@id": `${U}/#website`, url: `${U}/`, name: "T Interactive Studios", alternateName: ["Supertano13's games", "Supertano¹³'s games", "supertano13", "supertanogames.com"], inLanguage: "it", publisher: { "@id": `${U}/#org` } };
+const grafo = (...g) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": g })}</script>\n`;
+const nomi = grafo(sito, studio, persona);
 
 /** Pagine fisse. home e richiesta stanno in pages/*.html. */
 export const PAGES = [
@@ -24,6 +33,24 @@ export const PAGES = [
     description: "T Interactive Studios, cioè Supertano13's games: giochi Roblox, mini giochi, eventi, live, profili della community e siti web su misura." },
   { path: "/richiesta", file: "richiesta", title: "Personalizza il tuo sito" + S, scripts: ["/richiesta.js"],
     description: "Scegli aspetto, pagine e funzioni del tuo sito e invia la richiesta a T Interactive Studios." },
+
+  { path: "/supertano13", title: "Chi è Supertano13" + S, description: "Supertano13 crea giochi Roblox con T Interactive Studios. Qui trovi i suoi giochi e i canali ufficiali.",
+    head: grafo({ "@type": "ProfilePage", "@id": `${U}/supertano13`, url: `${U}/supertano13`, inLanguage: "it", isPartOf: { "@id": `${U}/#website` }, mainEntity: { "@id": `${U}/#supertano13` } }, persona, studio, sito),
+    main: pagina("Chi è Supertano13", "Crea giochi Roblox con T Interactive Studios, il suo studio.", `<section class="testo">
+<p>T Interactive Studios è lo studio di Supertano13, conosciuto anche come Supertano13's games. Dal 2023 realizza giochi per Roblox e PC, strumenti e siti web. Il sito ufficiale è <a href="/">supertanogames.com</a>.</p>
+<h2>I giochi principali</h2>
+<ul>
+<li><a href="https://www.roblox.com/it/games/132172265174526/THE-LAST-SHIFT-FACILITY-09">The Last Shift: Facility 09</a>, horror cooperativo su Roblox</li>
+<li><a href="https://www.roblox.com/it/games/93941449006516">Diventa huggy wuggy</a>, su Roblox, in beta</li>
+<li><a href="https://www.roblox.com/it/games/81329376768955/troll-tower-dei-cloni">Troll tower dei cloni</a>, su Roblox</li>
+<li><a href="https://www.roblox.com/it/games/76784614859000/Escape-of-Teddy">Escape of Teddy</a>, horror su Roblox, demo</li>
+<li><a href="https://supertano13.itch.io/parkure-2d">Parkoure 2D</a>, per PC su itch.io</li>
+</ul>
+<p><a href="/giochi">Tutti i giochi, con visite e giocatori online</a></p>
+<h2>I canali ufficiali</h2>
+<ul>${CANALI.map(([n, u]) => `<li><a href="${u}" rel="me">${n}</a></li>`).join("")}<li><a href="https://discord.gg/9peNtKxvCc">Server Discord</a></li><li><a href="https://www.roblox.com/it/communities/913728039/">Gruppo Roblox</a></li></ul>
+<h2>Contatti</h2>
+<p>Email: <a href="mailto:info@supertanogames.com">info@supertanogames.com</a></p></section>`, "stretto") },
 
   { path: "/contattaci", title: "Contattaci" + S, description: "Scrivi a T Interactive Studios per domande sui giochi, il bot Discord, i siti web o altro.",
     main: pagina("Contattaci", "Domande, problemi o idee: scrivici e ti rispondiamo via email.", `<form class="maker panel" data-oggetto="Contatto dal sito">
