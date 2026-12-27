@@ -1,5 +1,6 @@
 import { DESCRIPTION, EMAIL, NAME, PROJECTS, SITE, SOCIAL } from "./config.mts";
 import type { Evento, Game, Profilo } from "./data.mts";
+import { carta, classeCarta, volto } from "./carta.mjs";
 import { esc, intro, layout } from "./layout.mjs";
 import { PAGES } from "./pages.mjs";
 
@@ -113,15 +114,16 @@ export function eventi(events: Evento[] | null): string {
 export function profili(p: Profilo[] | null): string {
   const top = (k: "corri" | "memory", ordine: number, unita: string) => {
     const l = (p ?? []).filter((x) => x.punti[k]).sort((a, b) => ordine * (a.punti[k] - b.punti[k])).slice(0, 10);
-    return l.length ? `<ol class="classifica">${l.map((x) => `<li><span>${x.avatar} ${esc(x.nickname)}</span><b>${x.punti[k]} ${unita}</b></li>`).join("")}</ol>` : `<p>Ancora nessun record. <a href="/gioca">Fai il primo</a>.</p>`;
+    return l.length ? `<ol class="classifica">${l.map((x) => `<li>${volto(x, true)}<span>${esc(x.nickname)}</span><b>${x.punti[k]} ${unita}</b></li>`).join("")}</ol>` : `<p>Ancora nessun record. <a href="/gioca">Fai il primo</a>.</p>`;
   };
   const lista = p === null ? "<p>I profili non sono disponibili in questo momento.</p>" : p.length
-    ? `<ul class="lista">${p.map((x) => `<li class="carta"><span class="volto" style="--c:${x.colore}" aria-hidden="true">${x.avatar}</span><h3>${esc(x.nickname)}</h3>${x.bio ? `<p>${esc(x.bio)}</p>` : ""}${x.gioco ? `<p>Gioco preferito: ${esc(x.gioco)}</p>` : ""}</li>`).join("\n")}</ul>`
+    ? `<ul class="lista">${p.map((x) => `<li class="${classeCarta(x)}" data-codice="${x.codice}">${carta(x)}</li>`).join("\n")}</ul>`
     : "<p>Ancora nessun profilo pubblico. Il primo può essere il tuo.</p>";
   return pagina("/profili", "Profili", "Qui compare solo chi ha scelto di essere pubblico.", `<section><h2>Community</h2>${lista}
-<p style="margin-top:28px"><a class="btn black" href="/account">Il mio profilo</a></p></section>
+<p style="margin-top:28px"><a class="btn black" href="/account">Il mio profilo</a></p>
+<p class="nota" style="margin-top:16px">Una foto o un testo non va bene? <a href="/contattaci">Segnalacelo</a> e lo togliamo.</p></section>
 <section id="classifica"><h2>Classifica</h2><div class="duecol" style="margin-top:28px"><div><h3>Corri Tano</h3>${top("corri", -1, "punti")}</div><div><h3>Memory</h3>${top("memory", 1, "mosse")}</div></div></section>`,
-    { noindex: true });
+    { noindex: true, modules: ["/js/profili.js"] });
 }
 
 export function info(i: Info): string {

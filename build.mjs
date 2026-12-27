@@ -13,5 +13,5 @@ for (const p of PAGES) {
 await writeFile("dist/404.html", layout({ title: "Pagina non trovata", description: "Pagina non trovata", path: "/404", noindex: true,
   main: `<main id="main">${intro("Pagina non trovata", "Il link è sbagliato o la pagina non c'è più.")}<div class="wrap corpo"><a class="btn black" href="/">Torna alla home</a></div></main>` }));
 await mkdir("dist/js", { recursive: true });
-await build({ entryPoints: ["client/accedi.js", "client/account.js", "client/gioca.js"], outdir: "dist/js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", platform: "browser" });
+await build({ entryPoints: ["client/accedi.js", "client/account.js", "client/gioca.js", "client/profili.js"], outdir: "dist/js", bundle: true, splitting: true, format: "esm", minify: true, target: "es2022", platform: "browser" });
 console.log(`${PAGES.length} pagine create`);

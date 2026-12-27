@@ -1,5 +1,6 @@
 import { admin } from "@netlify/identity";
 import { pubblici } from "../../src/data.mts";
+import { elenco } from "../../src/immagini.mts";
 import { profili } from "../../src/render.mts";
 
 export default async () => {
@@ -11,7 +12,9 @@ export default async () => {
       utenti.push(...pagina);
       if (pagina.length < 100) break;
     }
-    lista = pubblici(utenti);
+    // Se l'archivio non risponde i profili restano visibili, con l'emoji al posto della foto.
+    const immagini = await elenco().catch((e) => { console.error("Immagini:", e.message); return undefined; });
+    lista = pubblici(utenti, immagini);
   } catch (e) { console.error("Profili:", (e as Error).message); }
   return new Response(profili(lista), {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, must-revalidate",

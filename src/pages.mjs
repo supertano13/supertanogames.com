@@ -98,6 +98,14 @@ export const PAGES = [
 
   { path: "/account", title: "Il tuo profilo" + S, description: "Modifica il tuo profilo.", modules: ["/js/account.js"], noindex: true,
     main: pagina("Il tuo profilo", "Scegli tu cosa mostrare alla community.", `<p class="stato" id="stato" role="status">Caricamento…</p>
+<section id="anteprima" hidden><div id="carta"></div></section>
+<section class="panel" id="immagini" hidden>
+  <div><h2 class="titoletto">Foto profilo</h2><p class="nota" id="regole">PNG o JPG. Evita foto del tuo viso o di altre persone: chiunque può vederla.</p>
+  <div class="riga"><label class="btn black small carica">Carica foto<input type="file" data-tipo="foto" accept=".png,.jpg,.jpeg,image/png,image/jpeg"></label><button class="btn white small" type="button" data-togli="foto" hidden>Togli foto</button></div></div>
+  <div data-admin hidden><h2 class="titoletto">Banner</h2><p class="nota">PNG, JPG o GIF. Rende meglio se è largo tre volte l'altezza.</p>
+  <div class="riga"><label class="btn black small carica">Carica banner<input type="file" data-tipo="banner" accept=".png,.jpg,.jpeg,.gif,image/png,image/jpeg,image/gif"></label><button class="btn white small" type="button" data-togli="banner" hidden>Togli banner</button></div></div>
+  <p class="stato" id="stato-foto" role="status"></p>
+</section>
 <form class="maker panel" id="profilo" hidden>
   <label class="name">Nickname<input id="nick" minlength="3" maxlength="20" autocomplete="off" required><span class="nota">Non usare il tuo nome vero.</span></label>
   <label class="name">Qualcosa su di te (facoltativo)<textarea id="bio" rows="3" maxlength="140"></textarea><span class="nota">Niente indirizzo, scuola o telefono: chiunque può leggerlo.</span></label>
@@ -105,6 +113,14 @@ export const PAGES = [
   <fieldset><legend>Colore</legend><div class="scelte" id="colori"></div></fieldset>
   <label class="name">Gioco preferito<select id="gioco"></select></label>
   <label class="ok"><input type="checkbox" id="pubblico"><span>Mostra il mio profilo e i miei record nella pagina <a href="/profili">Profili</a>.</span></label>
+  <div class="opzioni" data-admin hidden>
+    <h2 class="titoletto">Opzioni admin</h2>
+    <div class="two"><label class="name">Font del nome<select id="x-font"></select></label><label class="name">Effetto del nome<select id="x-nome"></select></label></div>
+    <div class="two"><label class="name">Cornice della foto<select id="x-cornice"></select></label><label class="name">Effetto della carta<select id="x-carta"></select></label></div>
+    <label class="name">Sfondo della carta<select id="x-sfondo"></select></label>
+    <fieldset><legend>Badge</legend><div class="chips" id="x-badge"></div></fieldset>
+    <fieldset><legend>Collegamenti</legend><p class="nota">Fino a 4, con indirizzo https.</p><div id="x-link"></div></fieldset>
+  </div>
   <p id="record"></p>
   <button class="btn black">Salva</button>
 </form>
@@ -113,6 +129,7 @@ export const PAGES = [
   { path: "/privacy", title: "Privacy" + S, description: "Quali dati usa supertanogames.com e come puoi cancellarli.",
     main: pagina("Privacy", "Quali dati usiamo su questo sito e perché.", `<div class="testo">
 <h2>Account e profilo</h2><p>Se ti registri salviamo email, password in forma cifrata, nickname e ciò che scrivi nel profilo. Servono a farti accedere e a mostrare il profilo. Il servizio è gestito da Netlify. Se scegli Google, riceviamo da Google email e nome.</p>
+<p>La foto profilo è salvata su Netlify. Dalle foto PNG e JPG togliamo i dati nascosti, come la posizione. Chi ha il link diretto può aprire una foto anche se il profilo è privato. Togliendola o eliminando l'account la cancelliamo; una copia temporanea può restare visibile per qualche minuto.</p>
 <p>Il profilo è privato finché non decidi di renderlo pubblico. Email e nome di Google non vengono mai mostrati.</p>
 <h2>Moduli</h2><p>Quello che scrivi nei moduli ci arriva via email tramite Web3Forms. Lo usiamo solo per risponderti.</p>
 <h2>Altri servizi</h2><p>Il sito è ospitato da Netlify, che tratta dati tecnici come l'indirizzo IP. Le immagini dei giochi arrivano da Roblox e quelle degli eventi da Wix. Il video di Twitch parte solo se lo avvii tu.</p>

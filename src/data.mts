@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import { ROBLOX_GROUP, ROBLOX_USER, WIX } from "./config.mts";
+import { codice, type Immagini } from "./immagini.mts";
 import { leggiProfilo } from "./profilo.mjs";
 
 export type Game = {
@@ -7,7 +8,7 @@ export type Game = {
   playing?: number; updated: string; owner: "gruppo" | "personale";
 };
 export type Evento = { title: string; description: string; image?: string; url: string };
-export type Profilo = ReturnType<typeof leggiProfilo>;
+export type Profilo = ReturnType<typeof leggiProfilo> & { codice: string };
 
 async function get(url: string): Promise<Response> {
   const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { accept: "*/*" } });
@@ -66,9 +67,9 @@ export async function getEvents(): Promise<Evento[]> {
 }
 
 /** Solo i profili resi pubblici. Il ruolo "nascosto" in Netlify Identity ne nasconde uno. */
-export function pubblici(users: { roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string }[]): Profilo[] {
+export function pubblici(users: { id: string; roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string }[], immagini = new Map<string, Immagini>()): Profilo[] {
   return users
     .filter((u) => u.confirmedAt && !u.roles?.includes("nascosto"))
-    .map((u) => leggiProfilo(u.userMetadata, u.roles?.includes("admin")))
+    .map((u) => { const c = codice(u.id); return { ...leggiProfilo(u.userMetadata, u.roles?.includes("admin"), immagini.get(c)), codice: c }; })
     .filter((p) => p.pubblico && p.nickname);
 }

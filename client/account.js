@@ -1,31 +1,92 @@
 import { getUser, logout, updateUser } from "@netlify/identity";
-import { AVATAR, COLORI, GIOCHI, leggiProfilo, nickValido } from "../src/profilo.mjs";
+import { carta, classeCarta } from "../src/carta.mjs";
+import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_LINK, nickValido, SFONDI } from "../src/profilo.mjs";
 
 const q = (id) => document.getElementById(id);
-const stato = (t, errore = false) => { q("stato").textContent = t; q("stato").classList.toggle("no", errore); };
+const stato = (t, errore = false) => { if (errore) scrollTo({ top: 0 }); q("stato").textContent = t; q("stato").classList.toggle("no", errore); };
 const esci = () => { try { localStorage.removeItem("connesso"); } catch {} location.href = "/accedi"; };
 const scelte = (id, nome, voci, scelta) => {
   q(id).innerHTML = voci.map((v, i) => `<label><input type="radio" name="${nome}" value="${v}" ${v === scelta ? "checked" : ""} aria-label="${nome === "colore" ? `Colore ${i + 1}` : v}"><span ${nome === "colore" ? `style="--c:${v}"` : ""}>${nome === "colore" ? "" : v}</span></label>`).join("");
 };
 const record = (p) => (p.corri || p.memory ? `Record: Corri Tano ${p.corri || "nessuno"}, memory ${p.memory ? `${p.memory} mosse` : "nessuno"}.` : "Nessun record ancora salvato.");
 
+/** Ridimensiona la foto nel browser: così diventa leggera e perde i dati nascosti, come la posizione. */
+async function prepara(file, tipo) {
+  if (file.type === "image/gif") return file;
+  const img = await createImageBitmap(file), [w, h] = tipo === "foto" ? [512, 512] : [1200, 400];
+  const s = Math.max(w / img.width, h / img.height), tela = document.createElement("canvas");
+  tela.width = w; tela.height = h;
+  tela.getContext("2d").drawImage(img, (w - img.width * s) / 2, (h - img.height * s) / 2, img.width * s, img.height * s);
+  return new Promise((ok, no) => tela.toBlob((b) => (b ? ok(b) : no(new Error("conversione"))), file.type === "image/png" ? "image/png" : "image/jpeg", 0.88));
+}
+
 const utente = await getUser().catch(() => null);
 if (!utente) esci();
 else {
-  const admin = utente.roles?.includes("admin") ?? false;
-  const p = leggiProfilo(utente.userMetadata, admin);
+  // Il ruolo e le immagini li dice il server, così un nuovo admin non deve rientrare.
+  let io = await fetch("/api/immagini").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const admin = io?.admin ?? utente.roles?.includes("admin") ?? false;
+  const p = leggiProfilo(utente.userMetadata, admin, io ?? {});
   q("nick").value = p.nickname; q("bio").value = p.bio; q("pubblico").checked = p.pubblico; q("record").textContent = record(p.punti);
   scelte("avatar", "avatar", AVATAR, p.avatar); scelte("colori", "colore", COLORI, p.colore);
   q("gioco").replaceChildren(...GIOCHI.map((g) => new Option(g || "Nessuno", g, false, g === p.gioco)));
-  q("profilo").hidden = q("azioni").hidden = false; stato(p.nickname ? "" : "Scegli un nickname per completare il profilo.");
+
+  const f = q("profilo").elements, ELENCHI = { font: FONT, nome: EFFETTI_NOME, cornice: CORNICI, carta: EFFETTI_CARTA, sfondo: SFONDI };
+  if (admin) {
+    document.querySelectorAll("[data-admin]").forEach((e) => { e.hidden = false; });
+    q("regole").textContent = "PNG, JPG o GIF, fino a 3 MB.";
+    document.querySelector("[data-tipo=foto]").accept += ",.gif,image/gif";
+    for (const [k, voci] of Object.entries(ELENCHI)) q(`x-${k}`).replaceChildren(...Object.entries(voci).map(([v, t]) => new Option(t, v, false, v === p.extra[k])));
+    q("x-badge").innerHTML = Object.entries(BADGE).map(([v, t]) => `<label><input type="checkbox" value="${v}" ${p.extra.badge.includes(v) ? "checked" : ""}><span>${t}</span></label>`).join("");
+    q("x-link").innerHTML = Array.from({ length: MAX_LINK }, (_, i) => `<div class="two"><label class="name">Testo ${i + 1}<input data-testo maxlength="24"></label><label class="name">Indirizzo ${i + 1}<input data-url type="url" maxlength="120" placeholder="https://"></label></div>`).join("");
+    p.extra.link.forEach((l, i) => { const r = q("x-link").children[i]; r.querySelector("[data-testo]").value = l.testo; r.querySelector("[data-url]").value = l.url; });
+  }
+  const righeLink = () => [...q("x-link").children].map((r) => ({ testo: r.querySelector("[data-testo]").value.trim(), url: r.querySelector("[data-url]").value.trim() }));
+  const dati = () => ({
+    nickname: q("nick").value.trim(), bio: q("bio").value.trim(), avatar: f.avatar.value, colore: f.colore.value, gioco: q("gioco").value, pubblico: q("pubblico").checked,
+    ...(admin && { extra: { ...Object.fromEntries(Object.keys(ELENCHI).map((k) => [k, q(`x-${k}`).value])), badge: [...q("x-badge").querySelectorAll(":checked")].map((i) => i.value), link: righeLink().filter((l) => l.testo && linkValido(l.url)) } }),
+  });
+  const anteprima = () => {
+    const x = leggiProfilo(dati(), admin, io ?? {}); x.nickname ||= "Il tuo nickname";
+    q("carta").className = classeCarta(x); q("carta").innerHTML = carta(x);
+    for (const t of ["foto", "banner"]) document.querySelector(`[data-togli=${t}]`).hidden = !io?.[t];
+  };
+  q("profilo").addEventListener("input", anteprima);
+
+  const statoFoto = (t, errore = false) => { q("stato-foto").textContent = t; q("stato-foto").classList.toggle("no", errore); };
+  async function immagine(metodo, tipo, body) {
+    const r = await fetch(`/api/immagini?tipo=${tipo}`, { method: metodo, body });
+    const esito = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(esito.errore || "Non è andata a buon fine. Riprova.");
+    io = esito; anteprima();
+  }
+  document.querySelectorAll("[data-tipo]").forEach((campo) => campo.addEventListener("change", async () => {
+    const file = campo.files[0], tipo = campo.dataset.tipo; campo.value = "";
+    if (!file) return;
+    if (!["image/png", "image/jpeg", ...(admin ? ["image/gif"] : [])].includes(file.type)) return statoFoto(`Formato non valido: usa ${admin ? "PNG, JPG o GIF" : "PNG o JPG"}.`, true);
+    statoFoto("Caricamento…");
+    let pronto;
+    try { pronto = await prepara(file, tipo); } catch { return statoFoto("Non riesco ad aprire questa immagine. Provane un'altra.", true); }
+    if (pronto.size > 3 * 1024 * 1024) return statoFoto("L'immagine supera i 3 MB.", true);
+    try { await immagine("POST", tipo, pronto); statoFoto(tipo === "foto" ? "Foto salvata." : "Banner salvato."); }
+    catch (e) { statoFoto(e instanceof TypeError ? "Connessione non riuscita. Riprova." : e.message, true); }
+  }));
+  document.querySelectorAll("[data-togli]").forEach((b) => b.addEventListener("click", async () => {
+    try { await immagine("DELETE", b.dataset.togli); statoFoto(b.dataset.togli === "foto" ? "Foto tolta." : "Banner tolto."); }
+    catch (e) { statoFoto(e instanceof TypeError ? "Connessione non riuscita. Riprova." : e.message, true); }
+  }));
+
+  anteprima();
+  q("profilo").hidden = q("azioni").hidden = q("anteprima").hidden = q("immagini").hidden = false; stato(p.nickname ? "" : "Scegli un nickname per completare il profilo.");
 
   q("profilo").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const nickname = q("nick").value.trim(), f = e.target.elements;
-    if (!nickValido(nickname, admin)) return stato("Questo nickname non va bene: usa da 3 a 20 lettere o numeri. I nomi dello staff sono riservati.", true);
+    const nuovi = dati();
+    if (!nickValido(nuovi.nickname, admin)) return stato("Questo nickname non va bene: usa da 3 a 20 lettere o numeri. I nomi dello staff sono riservati.", true);
+    if (admin && righeLink().some((l) => (l.testo || l.url) && !(l.testo && linkValido(l.url)))) return stato("Controlla i collegamenti: servono un testo e un indirizzo che inizia con https://.", true);
     stato("Salvataggio…");
     try {
-      await updateUser({ data: { nickname, bio: q("bio").value.trim(), avatar: f.avatar.value, colore: f.colore.value, gioco: q("gioco").value, pubblico: q("pubblico").checked } });
+      await updateUser({ data: nuovi });
       stato(q("pubblico").checked ? "Salvato. Il profilo comparirà nella pagina Profili entro un minuto." : "Salvato. Il profilo è privato.");
     } catch (err) { console.warn(err); stato("Salvataggio non riuscito. Riprova.", true); }
     scrollTo({ top: 0 });

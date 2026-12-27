@@ -6,7 +6,8 @@ import profiliFn from "../netlify/functions/profili.mts";
 import elimina from "../netlify/functions/elimina-account.mts";
 import { pubblici } from "../src/data.mts";
 import { profili } from "../src/render.mts";
-import { nickValido } from "../src/profilo.mjs";
+import { leggiProfilo, linkValido, nickValido } from "../src/profilo.mjs";
+import { codice, formato } from "../src/immagini.mts";
 
 const W = "https://supertano013.wixsite.com/supertano13", EV = `${W}/event-details/500-visite`;
 const game = (id, name, v = 10) => ({ id, name, description: "Una <b>torre</b>", rootPlace: { id: id * 10 }, updated: "2026-12-25T14:00:27Z", placeVisits: v });
@@ -65,6 +66,22 @@ test("profili: solo pubblici, confermati, non nascosti, senza dati personali", (
   const h = profili(l);
   for (const s of ["id-segreto", "a@b.it", "Mario", "<img onerror", "red;x"]) assert.ok(!h.includes(s), s);
   assert.match(h, /120 punti/);
+});
+test("opzioni admin: ignorate per gli altri, ripulite per gli admin", () => {
+  const extra = { font: "pixel", cornice: '"><script>', badge: ["staff", "falso"], link: [{ testo: "<b>Sito", url: "https://a.it/?x=\"" }, { testo: "No", url: "javascript:alert(1)" }] };
+  const media = { foto: { url: "/immagini/foto/x.gif", gif: true }, banner: { url: "/immagini/banner/x.png", gif: false } };
+  const no = leggiProfilo({ nickname: "Volpe", extra, foto: "https://male.test/x" }, false, media);
+  assert.deepEqual([no.extra, no.foto, no.banner], [null, "", ""]);
+  const si = leggiProfilo({ nickname: "supertano13", extra }, true, media);
+  assert.equal(si.extra.font, "pixel"); assert.equal(si.extra.cornice, "nessuna"); assert.deepEqual(si.extra.badge, ["staff"]); assert.equal(si.extra.link.length, 1);
+  for (const x of [null, 5, "x", { badge: 1, link: [null] }]) assert.ok(leggiProfilo({ extra: x }, true).extra);
+  const h = profili(pubblici([{ id: "u1", confirmedAt: "x", roles: ["admin"], userMetadata: { nickname: "supertano13", pubblico: true, extra } }], new Map([[codice("u1"), media]])));
+  assert.match(h, /foto\/x\.gif/); assert.match(h, /🛡️ Staff/); assert.ok(!h.includes("<b>Sito") && !h.includes("javascript:"));
+  for (const u of ["http://a.it", "data:text/html,x", "https://a:b@c.it", "x"]) assert.equal(linkValido(u), "");
+});
+test("formato riconosciuto dal contenuto", () => {
+  assert.equal(formato(Buffer.from("GIF89a")), "gif"); assert.equal(formato(Buffer.from([0xff, 0xd8, 0xff, 0xe0])), "jpg");
+  assert.equal(formato(Buffer.from("<svg onload=x>")), null); assert.equal(formato(new Uint8Array()), null);
 });
 test("nickname", () => {
   for (const n of ["Tano", "Niccolò 07", "a_b"]) assert.ok(nickValido(n), n);
