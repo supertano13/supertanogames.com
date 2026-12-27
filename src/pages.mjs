@@ -29,7 +29,7 @@ const nomi = grafo(sito, studio, persona);
 
 /** Pagine fisse. home e richiesta stanno in pages/*.html. */
 export const PAGES = [
-  { path: "/", file: "home", title: "T Interactive Studios | Supertano13's games", scripts: ["/script.js"], head: nomi,
+  { path: "/", file: "home", title: "T Interactive Studios | Supertano13's games", scripts: ["/script.js"], head: `<meta name="google-site-verification" content="VnxNazTiduiNQt0kfF-pB6SrpbAbkHn54Y7ztWjo0xs">\n` + nomi,
     description: "T Interactive Studios, cioè Supertano13's games: giochi Roblox, mini giochi, eventi, live, profili della community e siti web su misura." },
   { path: "/richiesta", file: "richiesta", title: "Personalizza il tuo sito" + S, scripts: ["/richiesta.js"],
     description: "Scegli aspetto, pagine e funzioni del tuo sito e invia la richiesta a T Interactive Studios." },
