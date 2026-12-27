@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Supertano¹³'s Games</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>html,body{margin:0;overflow:hidden}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0}</style>
+</head>
+<body>
+<script>
+// Passa i parametri del premio alla pagina Wix e li toglie dalla barra degli indirizzi.
+const frame = document.createElement("iframe");
+frame.title = "Redeem Bot Reward";
+frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+frame.src = "https://supertano013.wixsite.com/supertano13/reedem-bot-reward-id-1461850409382445239" + location.search;
+document.body.append(frame);
+if (location.search) history.replaceState(null, "", location.pathname);
+</script>
+</body>
+</html>

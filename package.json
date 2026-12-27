@@ -1,0 +1,7 @@
+{
+  "name": "supertanogames.com",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "cheerio": "^1.0.0" }
+}
