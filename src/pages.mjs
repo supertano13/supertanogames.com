@@ -10,7 +10,7 @@ const S = " | T Interactive Studios";
 /** Riquadro di un gioco del vecchio sito: si carica solo quando lo si avvia. */
 const gioco = (id, nome, testo, livelli, nota = "") => `<section class="gioco" id="${id}"><h2>${nome}</h2>
   <p>${testo}</p>
-  <div class="schermo" data-schermo><p class="titolo">${nome}</p><div class="riga">${livelli.map(([t, l]) => `<button class="btn white" type="button" data-gioco="/giochi-web/${id}.html${l ? `?livello=${l}` : ""}" data-nome="${nome}">${t}</button>`).join("")}</div></div>
+  <div class="schermo" data-schermo><img src="/giochi-web/${id}.webp" width="1280" height="720" alt="Una partita a ${nome}" loading="lazy"><div class="riga">${livelli.map(([t, l]) => `<button class="btn white" type="button" data-gioco="/giochi-web/${id}.html${l ? `?livello=${l}` : ""}" data-nome="${nome}">${t}</button>`).join("")}</div></div>
   <div class="riga" data-comandi hidden><button class="btn black small" type="button" data-intero>Schermo intero</button><button class="btn white small" type="button" data-chiudi>Chiudi</button></div>${nota ? `\n  <p class="nota">${nota}</p>` : ""}
 </section>`;
 
