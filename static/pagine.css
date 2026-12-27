@@ -82,5 +82,6 @@ iframe.schermo{padding:0;display:block;background:#000}iframe.schermo:fullscreen
 .azioni{display:flex;flex-wrap:wrap;gap:12px}
 .vetrina{display:block;text-decoration:none}.vetrina img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r);box-shadow:0 34px 70px -24px #001a7080}
 .vetrina span{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:clamp(92px,10vw,130px);padding-right:30%;font-size:15px}.vetrina b{font-size:clamp(18px,1.6vw,22px);line-height:1.1;letter-spacing:-.02em}.vetrina:hover b{text-decoration:underline}
+@media(min-width:901px){.apertura .hero-grid{min-height:min(100vh,52vw,760px)}}
 .apertura .stage{padding-bottom:0}.apertura .tano{width:auto;height:clamp(100px,10.5vw,138px);right:4%;bottom:-14px}#crea .stage{padding-bottom:clamp(36px,6vw,90px)}#crea .m-cards{margin-right:0}
 #crea .hero-grid{padding-top:clamp(64px,7vw,100px);align-items:center}
