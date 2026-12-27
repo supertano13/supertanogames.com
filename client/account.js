@@ -65,7 +65,7 @@ else {
     if (file.size <= PEZZO) return immagine("POST", tipo, file);
     for (let i = 0; i * PEZZO < file.size; i++) {
       statoFoto(`Caricamento… ${Math.round((i * PEZZO * 100) / file.size)}%`);
-      await immagine("POST", tipo, file.slice(i * PEZZO, (i + 1) * PEZZO), `&pezzo=${i}&byte=${file.size}`);
+      await immagine("POST", tipo, file.slice(i * PEZZO, (i + 1) * PEZZO, file.type), `&pezzo=${i}&byte=${file.size}`);
     }
   }
   document.querySelectorAll("[data-tipo]").forEach((campo) => campo.addEventListener("change", async () => {
