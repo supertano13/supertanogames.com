@@ -65,7 +65,7 @@ ${SOCIAL.map((s) => `- [${s.name}](${s.url})`).join("\n")}
 }
 
 export const jsonData = (i: Info) => ({
-  name: NAME, alternateName: "supertano13", description: DESCRIPTION, url: SITE, email: EMAIL, generatedAt: i.now.toISOString(),
+  name: NAME, alternateName: ["Supertano13's games", "supertano13"], description: DESCRIPTION, url: SITE, email: EMAIL, generatedAt: i.now.toISOString(),
   games: i.games, events: i.events, projects: PROJECTS, social: SOCIAL,
   pages: pagine.map((p) => ({ title: nomePagina(p.title), description: p.description, url: SITE + p.path })),
 });

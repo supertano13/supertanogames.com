@@ -14,10 +14,14 @@ const gioco = (id, nome, testo, livelli, nota = "") => `<section class="gioco" i
   <div class="riga" data-comandi hidden><button class="btn black small" type="button" data-intero>Schermo intero</button><button class="btn white small" type="button" data-chiudi>Chiudi</button></div>${nota ? `\n  <p class="nota">${nota}</p>` : ""}
 </section>`;
 
+/** Dice a Google che i due nomi indicano lo stesso sito. */
+const nomi = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", "@id": "https://supertanogames.com/#website", url: "https://supertanogames.com/",
+  name: "T Interactive Studios", alternateName: ["Supertano13's games", "Supertano¹³'s games", "supertano13", "supertanogames.com"], inLanguage: "it" })}</script>\n`;
+
 /** Pagine fisse. home e richiesta stanno in pages/*.html. */
 export const PAGES = [
-  { path: "/", file: "home", title: "T Interactive Studios | Giochi, community e siti web", scripts: ["/script.js"],
-    description: "Il sito ufficiale di supertano13: giochi Roblox, mini giochi, eventi, live, profili della community e siti web su misura." },
+  { path: "/", file: "home", title: "T Interactive Studios | Supertano13's games", scripts: ["/script.js"], head: nomi,
+    description: "T Interactive Studios, cioè Supertano13's games: giochi Roblox, mini giochi, eventi, live, profili della community e siti web su misura." },
   { path: "/richiesta", file: "richiesta", title: "Personalizza il tuo sito" + S, scripts: ["/richiesta.js"],
     description: "Scegli aspetto, pagine e funzioni del tuo sito e invia la richiesta a T Interactive Studios." },
 

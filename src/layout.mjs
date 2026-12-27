@@ -50,6 +50,7 @@ ${main}
       ${links(SOCIAL)}
     </nav>
     <nav class="legal" aria-label="Altre pagine">
+      <span>T Interactive Studios, Supertano13's games</span>
       <span>Creato da @supertano13</span>
       ${links(ALTRO, path)}
     </nav>
