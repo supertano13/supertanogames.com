@@ -2,6 +2,13 @@
   "name": "supertanogames.com",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/*.test.mjs" },
-  "dependencies": { "cheerio": "^1.0.0" }
+  "scripts": {
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@netlify/identity": "^2.0.1",
+    "cheerio": "^1.0.0",
+    "esbuild": "^0.28.2"
+  }
 }

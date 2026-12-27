@@ -1,0 +1,129 @@
+import { intro } from "./layout.mjs";
+
+const main = (dentro) => `<main id="main">\n${dentro}\n</main>`;
+const pagina = (titolo, testo, corpo, classe = "") => main(`${intro(titolo, testo)}\n<div class="wrap corpo ${classe}">\n${corpo}\n</div>`);
+const trappola = `<input class="trappola" name="sito-web" tabindex="-1" autocomplete="off" aria-hidden="true">`;
+const consenso = `<label class="ok"><input type="checkbox" name="consenso" required><span>Ho letto l'<a href="/privacy">informativa sulla privacy</a>. L'invio passa dal servizio esterno Web3Forms.</span></label>`;
+const invia = `<button class="btn black">Invia</button><p class="stato" role="status"></p>`;
+
+const S = " | T Interactive Studios";
+/** Pagine fisse. home e richiesta stanno in pages/*.html. */
+export const PAGES = [
+  { path: "/", file: "home", title: "T Interactive Studios | Giochi, community e siti web", scripts: ["/script.js"],
+    description: "Il sito ufficiale di supertano13: giochi Roblox, mini giochi, eventi, live, profili della community e siti web su misura." },
+  { path: "/richiesta", file: "richiesta", title: "Personalizza il tuo sito" + S, scripts: ["/richiesta.js"],
+    description: "Scegli aspetto, pagine e funzioni del tuo sito e invia la richiesta a T Interactive Studios." },
+
+  { path: "/contattaci", title: "Contattaci" + S, description: "Scrivi a T Interactive Studios per domande sui giochi, il bot Discord, i siti web o altro.",
+    main: pagina("Contattaci", "Domande, problemi o idee: scrivici e ti rispondiamo via email.", `<form class="maker panel" data-oggetto="Contatto dal sito">
+  <div class="two">
+    <label class="name">Nome<input name="nome" maxlength="60" autocomplete="name" required></label>
+    <label class="name">Email<input name="email" type="email" maxlength="80" autocomplete="email" required></label>
+  </div>
+  <label class="name">Argomento<select name="argomento"><option>Giochi</option><option>Bot Discord</option><option>Siti web</option><option>T Chat</option><option>Il mio profilo</option><option>Altro</option></select></label>
+  <label class="name">Cosa vuoi dirci?<textarea name="messaggio" rows="6" maxlength="1500" required></textarea></label>
+  ${consenso}${trappola}
+  ${invia}
+</form>
+<section class="testo"><h2>Preferisci un altro modo?</h2>
+<p>Email: <a href="mailto:info@supertanogames.com">info@supertanogames.com</a></p>
+<p>Community: <a href="https://discord.gg/9peNtKxvCc">server Discord</a></p></section>`, "stretto") },
+
+  { path: "/lavora-con-noi", title: "Lavora con noi" + S, description: "Candidati per aiutare T Interactive Studios con giochi, grafica, musica o test.",
+    main: pagina("Lavora con noi", "Sai costruire, disegnare, comporre o trovare bug? Raccontaci cosa ti piace fare.", `<form class="maker panel" data-oggetto="Candidatura">
+  <div class="two">
+    <label class="name">Nome o nickname<input name="nome" maxlength="60" required></label>
+    <label class="name">Email<input name="email" type="email" maxlength="80" autocomplete="email" required></label>
+  </div>
+  <label class="name">Di cosa vuoi occuparti?<select name="ruolo"><option>Costruzione su Roblox</option><option>Programmazione</option><option>Grafica</option><option>Musica e suoni</option><option>Test dei giochi</option><option>Community e Discord</option></select></label>
+  <label class="name">Link a qualcosa che hai fatto (facoltativo)<input name="link" type="url" maxlength="200" placeholder="https://"></label>
+  <label class="name">Parlaci di te<textarea name="messaggio" rows="6" maxlength="1500" required></textarea></label>
+  <label class="ok"><input type="checkbox" name="consenso" required><span>Ho letto l'<a href="/privacy">informativa sulla privacy</a> e, se ho meno di 18 anni, un genitore sa che sto scrivendo. L'invio passa da Web3Forms.</span></label>${trappola}
+  ${invia}
+</form>`, "stretto") },
+
+  { path: "/live", title: "Live" + S, description: "Guarda la diretta Twitch di supertano13 e trova gli altri canali.", scripts: ["/live.js"],
+    main: pagina("Live", "La diretta va in onda su Twitch. Se il canale è spento, trovi i video su YouTube.", `<div class="schermo" id="schermo"><p>Il video viene caricato da Twitch, che può usare i propri cookie.</p><button class="btn white" id="avvia" type="button">Guarda la diretta</button></div>
+<div class="riga"><a class="btn black" href="https://www.twitch.tv/supertano13">Apri Twitch</a><a class="btn mist" href="https://www.youtube.com/@supertano13">Video su YouTube</a><a class="btn mist" href="https://www.tiktok.com/@supertano13">TikTok</a></div>`) },
+
+  { path: "/gioca", title: "Gioca nel browser" + S, description: "Due mini giochi gratis da giocare nel browser: Corri Tano e il memory dei giochi.", modules: ["/js/gioca.js"],
+    main: pagina("Gioca", "Due giochi veloci, senza installare niente. Con un profilo il tuo record entra in <a href=\"/profili#classifica\">classifica</a>.", `<section class="gioco"><h2>Corri Tano</h2>
+  <p>Salta gli ostacoli con la barra spaziatrice, la freccia su o un tocco.</p>
+  <canvas id="corri" width="960" height="360" tabindex="0" role="img" aria-label="Corri Tano: premi spazio per saltare"></canvas>
+  <div class="riga"><span>Punti <b id="c-punti">0</b></span><span>Record <b id="c-record">0</b></span><button class="btn black small" id="c-via" type="button">Inizia</button></div>
+</section>
+<section class="gioco"><h2>Memory dei giochi</h2>
+  <p>Trova le sei coppie con meno mosse possibile.</p>
+  <div class="memory" id="memory"></div>
+  <div class="riga"><span>Mosse <b id="m-mosse">0</b></span><span>Record <b id="m-record">nessuno</b></span><button class="btn black small" id="m-via" type="button">Mescola</button></div>
+  <p class="stato" id="m-stato" role="status"></p>
+</section>`) },
+
+  { path: "/timer", title: "Conto alla rovescia" + S, description: "Crea un conto alla rovescia per la fine della scuola, un evento o un compleanno e condividilo con un link.", scripts: ["/timer.js"],
+    main: pagina("Timer", "Quanto manca? Scegli una data e condividi il conto alla rovescia.", `<form class="maker panel" id="nuovo">
+  <div class="two"><label class="name">Che cosa aspetti?<input id="t-nome" maxlength="40" placeholder="Es. Fine della scuola" required></label>
+  <label class="name">Quando<input id="t-data" type="datetime-local" required></label></div>
+  <button class="btn black">Aggiungi il timer</button>
+</form>
+<p class="stato" id="t-stato" role="status"></p>
+<ul class="lista eventi" id="timer"></ul>
+<p class="nota">I timer restano salvati solo in questo browser.</p>`) },
+
+  { path: "/scarica", title: "Scarica" + S, description: "Scarica Parkoure 2D e T Browser per Windows.",
+    main: pagina("Scarica", "I nostri programmi per Windows.", `<ul class="lista eventi">
+<li class="carta"><img src="/img/parkour.webp" alt=""><h3>Parkoure 2D</h3><p>La prima versione del nostro gioco di parkour in due dimensioni, per Windows a 64 bit.</p><div class="riga"><a class="btn black" href="https://www.dropbox.com/scl/fo/v2kjwdvceybxjh2wmc0hu/AHbtbS_QZIslUEfMKyKUACY?rlkey=hbxurutdf9s4soogtfggxxrl9&amp;st=rz4cgnam&amp;dl=1">Scarica</a><a class="btn white" href="https://supertano13.itch.io/parkure-2d">Pagina itch.io</a></div></li>
+<li class="carta"><h3>T Browser</h3><p>Il browser dello studio, da installare su Windows.</p><a class="btn black" href="https://www.dropbox.com/scl/fi/ysyfg49wmwujciqcaq8wh/TBrowser-Installer.exe?rlkey=nqduiiws3xi0mnb4za08hu8fd&amp;st=yab3eza0&amp;dl=1">Scarica</a></li>
+</ul>`) },
+
+  { path: "/dona", title: "Sostienici" + S, description: "Sostieni i giochi di supertano13 con PayPal, Revolut o SumUp.",
+    main: pagina("Sostienici", "I giochi restano gratis. Se ti piacciono, puoi aiutarci a farne altri.", `<div class="riga">
+<a class="btn black" href="https://tchat.supertanogames.com/static/donazioni.html">PayPal</a><a class="btn sky" href="https://revolut.me/supertano">Revolut</a><a class="btn mist" href="https://pay.sumup.com/r/s/QL4XQN4T">SumUp</a></div>
+<p class="nota" style="margin-top:28px">Il pagamento avviene sul sito del servizio scelto. Se hai meno di 18 anni, chiedi prima a un genitore.</p>`) },
+
+  { path: "/accedi", title: "Accedi" + S, description: "Accedi o crea il tuo profilo su supertanogames.com.", modules: ["/js/accedi.js"],
+    main: pagina("Accedi", "Con un profilo salvi i record e, se vuoi, compari nella community.", `<div class="panel" id="area">
+  <div class="linguette" id="linguette"><button class="btn white small" type="button" data-modo="accedi" aria-pressed="true">Accedi</button><button class="btn white small" type="button" data-modo="registrati" aria-pressed="false">Registrati</button></div>
+  <form class="maker" id="modulo">
+    <label class="name" data-solo="registrati" hidden>Nickname pubblico<input id="nick" minlength="3" maxlength="20" autocomplete="off"><span class="nota">Non usare il tuo nome vero.</span></label>
+    <label class="name" data-solo="accedi registrati dimenticata">Email<input id="mail" type="email" autocomplete="email" required></label>
+    <label class="name" data-solo="accedi registrati nuova">Password<input id="pass" type="password" minlength="8" autocomplete="current-password" required></label>
+    <label class="ok" data-solo="registrati" hidden><input type="checkbox" id="eta"><span>Ho almeno 14 anni, oppure un genitore mi ha dato il permesso. Ho letto l'<a href="/privacy">informativa sulla privacy</a>.</span></label>
+    <button class="btn black" id="vai">Accedi</button>
+  </form>
+  <button class="btn white" id="google" type="button" hidden>Continua con Google</button>
+  <button class="btn white small" id="persa" type="button">Password dimenticata</button>
+  <p class="stato" id="stato" role="status"></p>
+</div>
+<p class="nota" style="margin-top:20px">Gli account del vecchio sito sono separati: qui serve una nuova registrazione. Il vecchio accesso resta su <a href="https://wix.supertanogames.com/">wix.supertanogames.com</a>.</p>`, "stretto") },
+
+  { path: "/account", title: "Il tuo profilo" + S, description: "Modifica il tuo profilo.", modules: ["/js/account.js"], noindex: true,
+    main: pagina("Il tuo profilo", "Scegli tu cosa mostrare alla community.", `<p class="stato" id="stato" role="status">Caricamento…</p>
+<form class="maker panel" id="profilo" hidden>
+  <label class="name">Nickname<input id="nick" minlength="3" maxlength="20" autocomplete="off" required><span class="nota">Non usare il tuo nome vero.</span></label>
+  <label class="name">Qualcosa su di te (facoltativo)<textarea id="bio" rows="3" maxlength="140"></textarea><span class="nota">Niente indirizzo, scuola o telefono: chiunque può leggerlo.</span></label>
+  <fieldset><legend>Avatar</legend><div class="scelte" id="avatar"></div></fieldset>
+  <fieldset><legend>Colore</legend><div class="scelte" id="colori"></div></fieldset>
+  <label class="name">Gioco preferito<select id="gioco"></select></label>
+  <label class="ok"><input type="checkbox" id="pubblico"><span>Mostra il mio profilo e i miei record nella pagina <a href="/profili">Profili</a>.</span></label>
+  <p id="record"></p>
+  <button class="btn black">Salva</button>
+</form>
+<div class="riga" id="azioni" hidden><button class="btn mist" id="esci" type="button">Esci</button><button class="btn rosso" id="elimina" type="button">Elimina account</button></div>`, "stretto") },
+
+  { path: "/privacy", title: "Privacy" + S, description: "Quali dati usa supertanogames.com e come puoi cancellarli.",
+    main: pagina("Privacy", "Quali dati usiamo su questo sito e perché.", `<div class="testo">
+<h2>Account e profilo</h2><p>Se ti registri salviamo email, password in forma cifrata, nickname e ciò che scrivi nel profilo. Servono a farti accedere e a mostrare il profilo. Il servizio è gestito da Netlify. Se scegli Google, riceviamo da Google email e nome.</p>
+<p>Il profilo è privato finché non decidi di renderlo pubblico. Email e nome di Google non vengono mai mostrati.</p>
+<h2>Moduli</h2><p>Quello che scrivi nei moduli ci arriva via email tramite Web3Forms. Lo usiamo solo per risponderti.</p>
+<h2>Altri servizi</h2><p>Il sito è ospitato da Netlify, che tratta dati tecnici come l'indirizzo IP. Le immagini dei giochi arrivano da Roblox e quelle degli eventi da Wix. Il video di Twitch parte solo se lo avvii tu.</p>
+<h2>Minori</h2><p>Per registrarti devi avere almeno 14 anni oppure il permesso di un genitore.</p>
+<h2>I tuoi diritti</h2><p>Puoi modificare o eliminare l'account dalla <a href="/account">pagina del profilo</a>. Per vedere, correggere o cancellare altri dati scrivi a <a href="mailto:info@supertanogames.com">info@supertanogames.com</a>.</p>
+<h2>Bot Discord</h2><p>Per il bot vale l'<a href="https://supertano013.wixsite.com/supertano13/informativa-sulla-privacy">informativa del bot</a>.</p></div>`) },
+
+  { path: "/cookie", title: "Cookie" + S, description: "Cookie e memoria del browser usati da supertanogames.com.",
+    main: pagina("Cookie", "Usiamo solo ciò che serve a far funzionare il sito.", `<div class="testo">
+<h2>Accesso</h2><p>Quando accedi, due cookie tecnici (nf_jwt e nf_refresh) ti tengono collegato. Senza accesso non vengono creati.</p>
+<h2>Memoria del browser</h2><p>I record dei giochi, i timer e la bozza della richiesta di un sito restano nel tuo browser. Puoi cancellarli dalle sue impostazioni.</p>
+<h2>Servizi esterni</h2><p>Il video della pagina Live viene caricato da Twitch solo quando lo avvii: da quel momento Twitch può usare i propri cookie.</p>
+<p>Non usiamo cookie pubblicitari.</p></div>`) },
+];

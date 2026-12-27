@@ -4,6 +4,8 @@
 User-agent: *
 Allow: /
 Disallow: /reedem-bot-reward-id-1461850409382445239
+Disallow: /account
+Disallow: /api/
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -24,5 +26,7 @@ User-agent: cohere-ai
 User-agent: CCBot
 Allow: /
 Disallow: /reedem-bot-reward-id-1461850409382445239
+Disallow: /account
+Disallow: /api/
 
 Sitemap: https://supertanogames.com/sitemap.xml

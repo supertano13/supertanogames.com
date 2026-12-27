@@ -1,0 +1,72 @@
+<main id="main">
+  <section class="intro"><div class="wrap">
+    <h1>Personalizza il tuo sito</h1>
+    <p>Scegli le caratteristiche e lasciaci i tuoi dati. Prima dell'invio vedrai il riepilogo.</p>
+  </div></section>
+
+  <div class="wrap editor" id="editor">
+    <aside class="preview">
+      <div class="browser" id="mock" aria-label="Anteprima di esempio del tuo sito" role="img">
+          <div class="chrome"><i></i><i></i><i></i><span id="m-url"></span></div>
+          <div class="page">
+            <div class="m-nav"><b id="m-name"></b><span id="m-nav"></span></div>
+            <div class="m-hero">
+              <div><strong id="m-title"></strong><em id="m-cta"></em></div>
+              <div id="m-art"></div>
+            </div>
+            <div class="m-cards" id="m-cards"></div>
+            <div class="m-tags" id="m-tags"></div>
+          </div>
+        </div>
+      <p>Anteprima di esempio: il sito finale lo definiamo insieme.</p>
+    </aside>
+
+    <form id="richiesta" class="maker">
+      <section class="panel">
+        <h2>Aspetto</h2>
+        <fieldset><legend>Tipo di sito</legend><div class="chips"><label><input type="radio" name="tipo" value="negozio" checked><span>Negozio</span></label><label><input type="radio" name="tipo" value="ristorante"><span>Ristorante</span></label><label><input type="radio" name="tipo" value="portfolio"><span>Portfolio</span></label><label><input type="radio" name="tipo" value="gaming"><span>Gaming</span></label></div></fieldset>
+        <div class="two">
+          <label class="name" for="nome">Nome del sito<input id="nome" name="nome" maxlength="24" autocomplete="off" placeholder="Es. Bottega Nove"></label>
+          <label class="name" for="titolo">Frase principale<input id="titolo" name="titolo" maxlength="40" autocomplete="off" placeholder="Es. Nuovi arrivi in vetrina"></label>
+        </div>
+        <fieldset><legend>Colore principale</legend><div class="swatches" id="swatches"><label class="custom" title="Scegli un altro colore"><input type="radio" name="colore" value="altro" aria-label="Altro colore"><span></span><input type="color" id="altro" value="#7a3cff" aria-label="Scegli un altro colore"></label></div></fieldset>
+        <fieldset><legend>Stile dei caratteri</legend><div class="chips fonts"><label><input type="radio" name="stile" value="moderno" checked><span>Moderno</span></label><label><input type="radio" name="stile" value="elegante"><span>Elegante</span></label><label><input type="radio" name="stile" value="giocoso"><span>Giocoso</span></label></div></fieldset>
+      </section>
+
+      <section class="panel">
+        <h2>Pagine e funzioni</h2>
+        <fieldset><legend>Pagine, oltre alla home</legend><div class="chips" id="pagine"></div></fieldset>
+        <fieldset><legend>Funzioni</legend><div class="chips" id="funzioni"></div></fieldset>
+        <fieldset><legend>Hai già un dominio?</legend><div class="chips"><label><input type="radio" name="dominio" value="no"><span>No</span></label><label><input type="radio" name="dominio" value="sì"><span>Sì</span></label><label><input type="radio" name="dominio" value="non so" checked><span>Non lo so</span></label></div></fieldset>
+        <label class="name" for="tempi">Quando ti serve?<select id="tempi" name="tempi"><option>Senza fretta</option><option>Entro un mese</option><option>Entro tre mesi</option><option>Il prima possibile</option></select></label>
+      </section>
+
+      <section class="panel">
+        <h2>I tuoi dati</h2>
+        <div class="two">
+          <label class="name" for="persona">Nome e cognome<input id="persona" name="persona" maxlength="60" autocomplete="name" required></label>
+          <label class="name" for="email">Email<input id="email" name="email" type="email" maxlength="80" autocomplete="email" required></label>
+          <label class="name" for="telefono">Telefono (facoltativo)<input id="telefono" name="telefono" type="tel" maxlength="24" autocomplete="tel"></label>
+          <label class="name" for="azienda">Attività (facoltativo)<input id="azienda" name="azienda" maxlength="60" autocomplete="organization"></label>
+        </div>
+        <label class="name" for="note">La tua idea (facoltativo)<textarea id="note" name="note" rows="5" maxlength="500" placeholder="Raccontaci cosa vuoi ottenere, o siti che ti piacciono"></textarea></label>
+        <label class="ok"><input type="checkbox" id="consenso" required><span>Ho letto l'<a href="/privacy" target="_blank" rel="noopener">informativa sulla privacy</a> e accetto di essere ricontattato per questa richiesta. L'invio passa dal servizio esterno Web3Forms.</span></label>
+      </section>
+      <input class="trappola" id="sito-web" name="sito-web" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn black">Vedi il riepilogo</button>
+    </form>
+  </div>
+
+  <section class="wrap summary" id="riepilogo" hidden>
+    <h2 tabindex="-1" id="r-titolo">Controlla la tua richiesta</h2>
+    <p id="r-intro">Se è tutto giusto, inviala: ti risponderemo via email.</p>
+    <dl id="r-dati"></dl>
+    <div class="actions">
+      <button class="btn black" id="r-invia" type="button">Invia la richiesta</button>
+      <a class="btn sky" id="r-email" hidden>Invia con la tua email</a>
+      <button class="btn mist" id="r-copia" type="button" hidden>Copia il testo</button>
+      <button class="btn mist" id="r-modifica" type="button">Modifica</button>
+    </div>
+    <p class="help" id="r-stato" role="status"></p>
+  </section>
+</main>

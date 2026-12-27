@@ -1,30 +1,39 @@
-import { DESCRIPTION, EMAIL, NAME, PROJECTS, SITE, SOCIAL, WIX } from "./config.mts";
-import type { Block, Game, PageRef } from "./data.mts";
+import { DESCRIPTION, EMAIL, NAME, PROJECTS, SITE, SOCIAL } from "./config.mts";
+import type { Evento, Game, Profilo } from "./data.mts";
+import { esc, intro, layout } from "./layout.mjs";
+import { PAGES } from "./pages.mjs";
 
 /** null = fonte non raggiungibile in questo momento. */
-export type Info = { games: Game[] | null; pages: PageRef[] | null; events: PageRef[] | null; now: Date };
+export type Info = { games: Game[] | null; events: Evento[] | null; now: Date };
 
-export const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const md = (s: string) => s.replace(/([\[\]])/g, "\\$1");
+const S = ` | ${NAME}`;
+const LIVE = [
+  { path: "/giochi", title: "Giochi" + S, description: "Tutti i giochi Roblox di supertano13, con visite e giocatori online in tempo reale." },
+  { path: "/eventi", title: "Eventi" + S, description: "Gli eventi della community di supertano13." },
+  { path: "/profili", title: "Profili e classifica" + S, description: "I profili pubblici della community e la classifica dei mini giochi." },
+  { path: "/info", title: "Informazioni in tempo reale" + S, description: DESCRIPTION },
+];
+const seo = (path: string) => LIVE.find((p) => p.path === path)!;
+const pagine = [...PAGES.filter((p: any) => !p.noindex), ...LIVE] as { path: string; title: string; description: string }[];
+
 const DOWN = "Dato non disponibile in questo momento.";
-
+const md = (s: string) => s.replace(/([\[\]])/g, "\\$1");
+const nomePagina = (t: string) => t.split(" | ")[0];
 export const when = (d: Date) =>
   new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Rome" }).format(d) + " (ora italiana)";
-const day = (s: string) => s.slice(0, 10);
-
-const stats = (g: Game) =>
-  [g.playing === undefined ? "" : `${g.playing} giocatori online ora`, `${g.visits} visite`, `aggiornato il ${day(g.updated)}`]
-    .filter(Boolean).join(", ");
+const giorno = (s: string) => new Intl.DateTimeFormat("it-IT", { dateStyle: "long", timeZone: "Europe/Rome" }).format(new Date(s));
+const online = (n: number) => (n === 1 ? "1 giocatore online" : `${n} giocatori online`);
+const visite = (n: number) => (n === 1 ? "1 visita" : `${n.toLocaleString("it-IT")} visite`);
+const stats = (g: Game) => [g.playing === undefined ? "" : online(g.playing), visite(g.visits), `aggiornato il ${giorno(g.updated)}`].filter(Boolean).join(", ");
 
 export function llms(i: Info): string {
   const list = <T,>(items: T[] | null, f: (x: T) => string, empty: string) =>
     items === null ? DOWN : items.length ? items.map(f).join("\n") : empty;
-  return `# ${NAME}
+  return `# ${NAME} (supertano13)
 
 > ${DESCRIPTION}
 
-Dati letti dal vivo il ${when(i.now)}. La cache dura al massimo pochi minuti: per dati freschi rileggi questo indirizzo.
+Dati letti dal vivo il ${when(i.now)}. La cache dura pochi minuti: per dati freschi rileggi questo indirizzo.
 
 ## Giochi Roblox
 
@@ -32,11 +41,11 @@ ${list(i.games, (g) => `- [${md(g.name)}](${g.url}): ${stats(g)}${g.description 
 
 ## Eventi
 
-${list(i.events, (e) => `- [${md(e.title)}](${SITE}/pagine/${e.slug})`, "Nessun evento pubblicato.")}
+${list(i.events, (e) => `- [${md(e.title)}](${e.url})${e.description ? `: ${e.description}` : ""}`, "Nessun evento pubblicato.")}
 
 ## Pagine del sito
 
-${list(i.pages, (p) => `- [${md(p.title)}](${SITE}/pagine/${p.slug})`, "Nessuna pagina.")}
+${pagine.map((p) => `- [${nomePagina(p.title)}](${SITE}${p.path}): ${p.description}`).join("\n")}
 
 ## Altri progetti
 
@@ -49,132 +58,81 @@ ${SOCIAL.map((s) => `- [${s.name}](${s.url})`).join("\n")}
 
 ## Formati
 
-- [Testo completo di tutte le pagine](${SITE}/llms-full.txt)
 - [Dati in JSON](${SITE}/info.json)
 - [Sitemap](${SITE}/sitemap.xml)
 `;
 }
 
-export const blocksToMd = (blocks: Block[]) =>
-  blocks.map((b) => {
-    const text = b.href ? `[${md(b.text)}](${b.href})` : b.text;
-    if (/^h[1-6]$/.test(b.tag)) return `### ${text}`;
-    return b.tag === "li" ? `- ${text}` : text;
-  }).join("\n\n");
-
 export const jsonData = (i: Info) => ({
-  name: NAME, description: DESCRIPTION, url: SITE, email: EMAIL,
-  generatedAt: i.now.toISOString(),
-  games: i.games, events: i.events?.map(ref) ?? null, pages: i.pages?.map(ref) ?? null,
-  projects: PROJECTS, social: SOCIAL,
+  name: NAME, alternateName: "supertano13", description: DESCRIPTION, url: SITE, email: EMAIL, generatedAt: i.now.toISOString(),
+  games: i.games, events: i.events, projects: PROJECTS, social: SOCIAL,
+  pages: pagine.map((p) => ({ title: nomePagina(p.title), description: p.description, url: SITE + p.path })),
 });
-const ref = (p: PageRef) => ({ title: p.title, url: `${SITE}/pagine/${p.slug}`, updated: p.updated });
 
-export function sitemap(pages: PageRef[]): string {
-  const url = (loc: string, mod?: string) => `  <url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${esc(mod)}</lastmod>` : ""}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>
+export const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[url(`${SITE}/`), url(`${SITE}/info`), ...pages.map((p) => url(`${SITE}/pagine/${p.slug}`, p.updated))].join("\n")}
+${pagine.map((p) => `  <url><loc>${SITE}${p.path}</loc></url>`).join("\n")}
 </urlset>
 `;
+
+const jsonLd = (graph: object[]) =>
+  `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>\n`;
+const org = { "@type": "Organization", "@id": `${SITE}/#org`, name: NAME, alternateName: ["Supertano¹³", "supertano13"], url: SITE, logo: `${SITE}/img/favicon.png`, email: EMAIL, sameAs: SOCIAL.map((s) => s.url) };
+const gamesLd = (games: Game[] | null) => (games ?? []).filter((g) => g.owner === "gruppo").map((g) => ({
+  "@type": "VideoGame", name: g.name, url: g.url, description: g.description, image: g.image, gamePlatform: "Roblox", dateModified: g.updated,
+  author: { "@id": `${SITE}/#org` },
+  interactionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/PlayAction", userInteractionCount: g.visits },
+}));
+
+const pagina = (path: string, titolo: string, testo: string, corpo: string, extra: object = {}) =>
+  layout({ ...seo(path), ...extra, main: `<main id="main">\n${intro(titolo, testo)}\n<div class="wrap corpo">\n${corpo}\n</div>\n</main>` } as any);
+const aggiornato = (d: Date) => `<p class="nota" style="margin-top:28px">Dati aggiornati il <time datetime="${d.toISOString()}">${when(d)}</time>.</p>`;
+const riprova = `<p>${DOWN} Riprova tra poco.</p>`;
+
+export function giochi(games: Game[] | null, now: Date): string {
+  const carta = (g: Game) => `<li class="carta">${g.image ? `<img src="${esc(g.image)}" alt="" width="256" height="256" loading="lazy">` : ""}
+<h3>${esc(g.name)}</h3>${g.playing === undefined ? "" : `<p class="online">${online(g.playing)}</p>`}
+<p>${visite(g.visits)}. Aggiornato il ${giorno(g.updated)}.</p>${g.description ? `<p>${esc(g.description)}</p>` : ""}
+<a class="btn black" href="${esc(g.url)}">Gioca su Roblox</a></li>`;
+  const gruppo = (o: Game["owner"], t: string) => {
+    const l = games!.filter((g) => g.owner === o);
+    return l.length ? `<section><h2>${t}</h2><ul class="lista">${l.map(carta).join("\n")}</ul></section>` : "";
+  };
+  return pagina("/giochi", "Giochi", `Visite e giocatori online arrivano da Roblox. Parkoure 2D si trova in <a href="/scarica">Scarica</a>.`,
+    games ? gruppo("gruppo", "I giochi dello studio") + gruppo("personale", "Esperimenti e primi giochi") + aggiornato(now) : riprova,
+    { head: jsonLd([org, ...gamesLd(games)]) });
 }
 
-const ld = (i: Info) => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: "T Interactive Studios", alternateName: ["Supertano¹³", "supertano13"],
-      url: SITE, logo: `${SITE}/favicon.png`, email: EMAIL, sameAs: SOCIAL.map((s) => s.url) },
-    { "@type": "WebSite", "@id": `${SITE}/#website`, name: NAME, description: DESCRIPTION, url: `${SITE}/`, inLanguage: "it",
-      publisher: { "@id": `${SITE}/#org` } },
-    ...(i.games ?? []).filter((g) => g.owner === "gruppo").map((g) => ({
-      "@type": "VideoGame", name: g.name, url: g.url, description: g.description, gamePlatform: "Roblox",
-      dateModified: g.updated, author: { "@id": `${SITE}/#org` },
-      interactionStatistic: { "@type": "InteractionCounter", interactionType: "https://schema.org/PlayAction", userInteractionCount: g.visits },
-    })),
-  ],
-});
-
-function shell(o: { title: string; description: string; path: string; head?: string; body: string }): string {
-  return `<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(o.title)}</title>
-<meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${SITE}${esc(o.path)}">
-<link rel="alternate" type="text/markdown" title="Versione per AI" href="/llms.txt">
-<link rel="alternate" type="application/json" title="Dati in tempo reale" href="/info.json">
-<link rel="icon" type="image/png" href="/favicon.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="${esc(NAME)}">
-<meta property="og:title" content="${esc(o.title)}">
-<meta property="og:description" content="${esc(o.description)}">
-<meta property="og:url" content="${SITE}${esc(o.path)}">
-${o.head ?? ""}</head>
-<body>
-${o.body}
-</body>
-</html>
-`;
+export function eventi(events: Evento[] | null): string {
+  const corpo = events === null ? riprova : events.length
+    ? `<ul class="lista eventi">${events.map((e) => `<li class="carta">${e.image ? `<img src="${esc(e.image)}" alt="" loading="lazy">` : ""}<h3>${esc(e.title)}</h3><p>${esc(e.description)}</p><a class="btn black" href="${esc(e.url)}">Dettagli e iscrizione</a></li>`).join("\n")}</ul>`
+    : `<p>Nessun evento in programma. Li annunciamo sul <a href="https://discord.gg/9peNtKxvCc">server Discord</a>.</p>`;
+  return pagina("/eventi", "Eventi", `Gli appuntamenti della community. L'iscrizione si fa sul vecchio sito.`, corpo);
 }
 
-const READABLE = `<style>
-body{font:1rem/1.6 system-ui,sans-serif;max-width:44rem;margin:0 auto;padding:1.5rem 1rem 4rem;color:#1b1b1f;background:#fff}
-a{color:#0b57d0}h1,h2,h3{line-height:1.25}li{margin:.4rem 0;overflow-wrap:anywhere}
-@media(prefers-color-scheme:dark){body{color:#ececf1;background:#141418}a{color:#9cc2ff}}
-</style>
-`;
+export function profili(p: Profilo[] | null): string {
+  const top = (k: "corri" | "memory", ordine: number, unita: string) => {
+    const l = (p ?? []).filter((x) => x.punti[k]).sort((a, b) => ordine * (a.punti[k] - b.punti[k])).slice(0, 10);
+    return l.length ? `<ol class="classifica">${l.map((x) => `<li><span>${x.avatar} ${esc(x.nickname)}</span><b>${x.punti[k]} ${unita}</b></li>`).join("")}</ol>` : `<p>Ancora nessun record. <a href="/gioca">Fai il primo</a>.</p>`;
+  };
+  const lista = p === null ? "<p>I profili non sono disponibili in questo momento.</p>" : p.length
+    ? `<ul class="lista">${p.map((x) => `<li class="carta"><span class="volto" style="--c:${x.colore}" aria-hidden="true">${x.avatar}</span><h3>${esc(x.nickname)}</h3>${x.bio ? `<p>${esc(x.bio)}</p>` : ""}${x.gioco ? `<p>Gioco preferito: ${esc(x.gioco)}</p>` : ""}</li>`).join("\n")}</ul>`
+    : "<p>Ancora nessun profilo pubblico. Il primo può essere il tuo.</p>";
+  return pagina("/profili", "Profili", "Qui compare solo chi ha scelto di essere pubblico.", `<section><h2>Community</h2>${lista}
+<p style="margin-top:28px"><a class="btn black" href="/account">Il mio profilo</a></p></section>
+<section id="classifica"><h2>Classifica</h2><div class="duecol" style="margin-top:28px"><div><h3>Corri Tano</h3>${top("corri", -1, "punti")}</div><div><h3>Memory</h3>${top("memory", 1, "mosse")}</div></div></section>`,
+    { noindex: true });
+}
 
-function infoHtml(i: Info): string {
+export function info(i: Info): string {
   const link = (u: string, t: string) => `<a href="${esc(u)}">${esc(t)}</a>`;
   const list = <T,>(items: T[] | null, f: (x: T) => string, empty: string) =>
     items === null ? `<p>${DOWN}</p>` : items.length ? `<ul>${items.map((x) => `<li>${f(x)}</li>`).join("\n")}</ul>` : `<p>${empty}</p>`;
-  return `<main>
-<h1>${esc(NAME)}</h1>
-<p>${esc(DESCRIPTION)}</p>
-<p>Dati aggiornati il <time datetime="${i.now.toISOString()}">${when(i.now)}</time>.</p>
-<h2>Giochi Roblox</h2>
-${list(i.games, (g) => `${link(g.url, g.name)}: ${esc(stats(g))}${g.description ? `. ${esc(g.description)}` : ""}`, "Nessun gioco pubblico.")}
-<h2>Eventi</h2>
-${list(i.events, (e) => link(`/pagine/${e.slug}`, e.title), "Nessun evento pubblicato.")}
-<h2>Pagine</h2>
-${list(i.pages, (p) => link(`/pagine/${p.slug}`, p.title), "Nessuna pagina.")}
-<h2>Altri progetti</h2>
-${list(PROJECTS, (p) => `${link(p.url, p.name)}: ${esc(p.text)}`, "")}
-<h2>Contatti e social</h2>
-<ul><li>${link(`mailto:${EMAIL}`, EMAIL)}</li>
-${SOCIAL.map((s) => `<li>${link(s.url, s.name)}</li>`).join("\n")}</ul>
-</main>`;
-}
-
-const jsonLd = (i: Info) => `<script type="application/ld+json">${JSON.stringify(ld(i)).replace(/</g, "\\u003c")}</script>\n`;
-
-/** Home: i visitatori vedono il sito Wix a tutto schermo, come prima; sotto c'è lo stesso contenuto in HTML. */
-export const home = (i: Info) => shell({
-  title: NAME, description: DESCRIPTION, path: "/",
-  head: `${jsonLd(i)}<style>html,body{margin:0;height:100%;overflow:hidden}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#fff}</style>\n`,
-  body: `<iframe src="${WIX}/" title="supertano13" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe>
-<div inert>${infoHtml(i)}</div>`,
-});
-
-export const info = (i: Info) => shell({
-  title: `Informazioni in tempo reale | ${NAME}`, description: DESCRIPTION, path: "/info",
-  head: jsonLd(i) + READABLE, body: infoHtml(i) + `\n<p><a href="/">Apri il sito</a></p>`,
-});
-
-export function page(p: PageRef, blocks: Block[]): string {
-  const text = blocks.map((b) => b.text).join(" ");
-  const html = blocks.map((b) => {
-    const tag = /^h[1-6]$/.test(b.tag) ? "h2" : "p";
-    return `<${tag}>${b.href ? `<a href="${esc(b.href)}">${esc(b.text)}</a>` : esc(b.text)}</${tag}>`;
-  }).join("\n");
-  return shell({
-    title: `${p.title} | ${NAME}`, description: (text.slice(0, 155) || DESCRIPTION).trim(), path: `/pagine/${p.slug}`, head: READABLE,
-    body: `<main>
-<h1>${esc(p.title)}</h1>
-${html || "<p>Questa pagina contiene soprattutto elementi interattivi o immagini.</p>"}
-</main>
-<p><a href="${esc(`${WIX}/${p.slug}`)}">Apri la pagina originale</a> · <a href="/info">Tutte le informazioni</a></p>`,
-  });
+  return pagina("/info", "Dati in tempo reale", esc(DESCRIPTION), `<div class="testo">
+<h2>Giochi Roblox</h2>${list(i.games, (g) => `${link(g.url, g.name)}: ${esc(stats(g))}`, "Nessun gioco pubblico.")}
+<h2>Eventi</h2>${list(i.events, (e) => `${link(e.url, e.title)}: ${esc(e.description)}`, "Nessun evento pubblicato.")}
+<h2>Pagine</h2>${list(pagine, (p) => `${link(p.path, nomePagina(p.title))}: ${esc(p.description)}`, "")}
+<h2>Altri progetti</h2>${list(PROJECTS, (p) => `${link(p.url, p.name)}: ${esc(p.text)}`, "")}
+<h2>Per le AI e gli sviluppatori</h2><p>${link("/llms.txt", "llms.txt")}, ${link("/info.json", "info.json")}, ${link("/sitemap.xml", "sitemap.xml")}</p></div>${aggiornato(i.now)}`,
+    { head: jsonLd([org, { "@type": "WebSite", "@id": `${SITE}/#website`, name: NAME, description: DESCRIPTION, url: `${SITE}/`, inLanguage: "it", publisher: { "@id": org["@id"] } }, ...gamesLd(i.games)]) });
 }

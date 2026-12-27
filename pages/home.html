@@ -1,0 +1,110 @@
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="copy">
+        <h1>Il tuo sito, fatto su misura.</h1>
+        <p>Scegli che cosa ti serve, scrivi il nome e prova un colore. L'anteprima cambia mentre lo fai.</p>
+        <form class="maker" id="maker" action="/richiesta">
+          <fieldset><legend>Tipo di sito</legend>
+            <div class="chips">
+              <label><input type="radio" name="tipo" value="negozio" checked><span>Negozio</span></label>
+              <label><input type="radio" name="tipo" value="ristorante"><span>Ristorante</span></label>
+              <label><input type="radio" name="tipo" value="portfolio"><span>Portfolio</span></label>
+              <label><input type="radio" name="tipo" value="gaming"><span>Gaming</span></label>
+            </div>
+          </fieldset>
+          <div class="row">
+            <label class="name" for="nome">Nome<input id="nome" maxlength="24" autocomplete="off" placeholder="Il tuo nome"></label>
+            <fieldset><legend>Colore</legend><div class="swatches" id="swatches"></div></fieldset>
+          </div>
+          <button class="btn black">Continua a personalizzare</button>
+        </form>
+      </div>
+
+      <div class="stage">
+        <div class="browser" id="mock" aria-label="Anteprima di esempio del tuo sito" role="img">
+          <div class="chrome"><i></i><i></i><i></i><span id="m-url"></span></div>
+          <div class="page">
+            <div class="m-nav"><b id="m-name"></b><span id="m-nav"></span></div>
+            <div class="m-hero">
+              <div><strong id="m-title"></strong><em id="m-cta"></em></div>
+              <div id="m-art"></div>
+            </div>
+            <div class="m-cards" id="m-cards"></div>
+          </div>
+        </div>
+        <img class="tano" src="/img/tano.png" alt="Tano, la mascotte dello studio, fa l'occhiolino">
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="come">
+    <div class="wrap">
+      <h2>Dall'idea al sito online</h2>
+      <ol class="steps">
+        <li class="s1"><h3>Ci racconti l'idea</h3><p>Parti dall'anteprima qui sopra oppure scrivici con parole tue.</p>
+          <div class="pic chat"><span>Vorrei un sito per la mia pizzeria</span><span>Bello! Che colori ti piacciono?</span></div></li>
+        <li class="s2"><h3>Lo modifichiamo insieme</h3><p>Ti mostriamo una bozza e cambiamo quello che non ti convince.</p>
+          <div class="pic draft"><i></i><i></i><i></i><b></b></div></li>
+        <li class="s3"><h3>Va online</h3><p>Il sito è pronto da condividere, su computer e telefono.</p>
+          <div class="pic live"><span>tuosito.it</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="games" id="giochi">
+    <div class="wrap">
+      <div class="head">
+        <h2>Creiamo anche mondi da giocare</h2>
+        <p>Dal 2023 accendiamo la creatività. Questi sono i giochi di supertano13.</p>
+      </div>
+      <div class="grid">
+        <a class="g big" href="https://www.roblox.com/it/games/132172265174526/THE-LAST-SHIFT-FACILITY-09"><img src="/img/lastshift.webp" alt="" loading="lazy"><span><b>The Last Shift: Facility 09</b>Roblox, novità</span></a>
+        <a class="g" href="https://www.roblox.com/it/games/93941449006516"><img src="/img/huggy.webp" alt="" loading="lazy"><span><b>Diventa huggy wuggy</b>Roblox, beta</span></a>
+        <a class="g" href="https://www.roblox.com/it/games/81329376768955/troll-tower-dei-cloni"><img src="/img/troll.webp" alt="" loading="lazy"><span><b>Troll tower dei cloni</b>Roblox</span></a>
+        <a class="g" href="https://www.roblox.com/it/games/76784614859000/Escape-of-Teddy"><img src="/img/teddy.webp" alt="" loading="lazy"><span><b>Escape of Teddy</b>Roblox, demo</span></a>
+        <a class="g" href="https://supertano13.itch.io/parkure-2d"><img src="/img/parkour.webp" alt="" loading="lazy"><span><b>Parkour 2D</b>itch.io</span></a>
+      </div>
+      <a class="btn white" href="/giochi">Mostra tutti i giochi</a>
+    </div>
+  </section>
+
+  <section class="tools" id="strumenti">
+    <div class="wrap duo">
+      <div class="tool chatbox">
+        <h2>T Chat</h2><p>La nostra intelligenza artificiale. Chiedile dei giochi, del sito o di quello che vuoi.</p>
+        <a class="btn black" href="https://tchat.supertanogames.com/">Apri T Chat</a>
+      </div>
+      <div class="tool browserbox">
+        <h2>T Browser</h2><p>Il browser dello studio, da installare su Windows.</p>
+        <a class="btn white" href="https://www.dropbox.com/scl/fi/ysyfg49wmwujciqcaq8wh/TBrowser-Installer.exe?rlkey=nqduiiws3xi0mnb4za08hu8fd&amp;st=yab3eza0&amp;dl=1">Scarica T Browser</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="esplora">
+    <div class="wrap">
+      <h2>Esplora il sito</h2>
+      <div class="tessere">
+        <a class="tessera t-sky" href="/gioca"><b>Gioca qui</b><span>Corri con Tano o prova il memory, senza installare niente.</span></a>
+        <a class="tessera t-deep" href="/profili"><b>Profili</b><span>Crea il tuo profilo ed entra in classifica.</span></a>
+        <a class="tessera t-blue" href="/live"><b>Live</b><span>Guarda la diretta quando siamo online.</span></a>
+        <a class="tessera t-mist" href="/eventi"><b>Eventi</b><span>Gli appuntamenti della community.</span></a>
+        <a class="tessera t-mist" href="/timer"><b>Timer</b><span>Crea un conto alla rovescia e condividilo.</span></a>
+        <a class="tessera t-ink" href="/scarica"><b>Scarica</b><span>Parkoure 2D e T Browser per Windows.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" id="contatti">
+    <div class="wrap end-grid">
+      <div>
+        <h2>Che sito hai in mente?</h2>
+        <p>Scrivici due righe: da lì partiamo.</p>
+        <a class='btn black' href='/richiesta'>Richiedi un sito</a>
+        <a class="mail" href="mailto:info@supertanogames.com">info@supertanogames.com</a>
+      </div>
+      <img src="/img/supertano13.png" alt="L'avatar Roblox di supertano13" loading="lazy">
+    </div>
+  </section>
+</main>

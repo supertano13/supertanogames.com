@@ -1,6 +1,32 @@
 [build]
-  publish = "public"
+  command = "node build.mjs"
+  publish = "dist"
   functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
 
 [functions]
   node_bundler = "esbuild"
+
+# Vecchi indirizzi e nomi alternativi
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/contatti"
+  to = "/contattaci"
+  status = 301
+[[redirects]]
+  from = "/login"
+  to = "/accedi"
+  status = 301
+[[redirects]]
+  from = "/event-list"
+  to = "/eventi"
+  status = 301
+[[redirects]]
+  from = "/dowload"
+  to = "/scarica"
+  status = 301
