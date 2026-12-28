@@ -61,7 +61,7 @@ test("profili: solo pubblici, confermati, non nascosti, senza dati personali", (
     u("Volpe", { bio: "<img onerror=x>", avatar: "<b>", colore: "red;x" }), u("Privato", { pubblico: false }), u("Vero", { pubblico: "true" }),
     u("Nascosto", {}, { roles: ["nascosto"] }), u("NonConf", {}, { confirmedAt: undefined }), u("Super_Tano13"), u("supertano13", {}, { roles: ["admin"] }), u("Baro", { punti: { corri: 1e9 } }), u("<script>"),
   ]);
-  assert.deepEqual(l.map((p) => p.nickname), ["Volpe", "supertano13", "Baro"]);
+  assert.deepEqual(l.map((p) => p.nickname), ["supertano13", "Volpe", "Baro"]);
   assert.ok(!("punti" in l[2]));
   const h = profili(l);
   for (const s of ["id-segreto", "a@b.it", "Mario", "<img onerror", "red;x"]) assert.ok(!h.includes(s), s);
@@ -105,4 +105,10 @@ test("gioca: solo i giochi del vecchio sito, senza servizi esterni", async () =>
   const file = [...h.matchAll(/data-gioco="([^"?]+)/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(file)], ["/giochi-web/space-dodge.html", "/giochi-web/pacman.html", "/giochi-web/t-rex.html"]);
   for (const f of new Set(file)) assert.doesNotMatch(await readFile(`static${f}`, "utf8"), /src="(https?:)?\/\/|facebook|twitter|jquery/i);
+});
+
+test("profili in ordine di importanza, poi di iscrizione", () => {
+  const u = (id, nickname, giorno, badge) => ({ id, confirmedAt: "x", createdAt: giorno && `2026-12-${String(giorno).padStart(2, "0")}T10:00:00Z`, roles: badge ? ["admin"] : [], userMetadata: { nickname, pubblico: true, extra: { badge: badge ?? ["fondatore"] } } });
+  const l = pubblici([u("1", "Senza data"), u("2", "Nuovo", 20), u("3", "Vecchio", 10), u("4", "Admin", 1, []), u("5", "Vip", 1, ["vip"]), u("6", "Staff due", 9, ["staff"]), u("7", "Staff uno", 5, ["staff", "vip"]), u("8", "Capo", 27, ["staff", "fondatore"])]);
+  assert.deepEqual(l.map((p) => p.nickname), ["Capo", "Staff uno", "Staff due", "Vip", "Admin", "Vecchio", "Nuovo", "Senza data"]);
 });

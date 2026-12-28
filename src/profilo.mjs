@@ -9,6 +9,7 @@ export const CORNICI = { nessuna: "Nessuna", neon: "Neon", arcobaleno: "Arcobale
 export const EFFETTI_NOME = { nessuno: "Nessuno", arcobaleno: "Arcobaleno", bagliore: "Bagliore", glitch: "Glitch" };
 export const EFFETTI_CARTA = { nessuno: "Nessuno", riflesso: "Riflesso", stelle: "Stelle", pulsazione: "Pulsazione" };
 export const SFONDI = { chiaro: "Chiaro", notte: "Notte", tramonto: "Tramonto", oceano: "Oceano", lava: "Lava", foresta: "Foresta" };
+/** In ordine di importanza: decide anche l'ordine nella pagina Profili. */
 export const BADGE = { fondatore: "👑 Fondatore", staff: "🛡️ Staff", sviluppatore: "💻 Sviluppatore", grafico: "🎨 Grafico", musicista: "🎵 Musicista", tester: "🐞 Tester", streamer: "🎥 Streamer", vip: "💎 VIP" };
 export const MAX_LINK = 4;
 

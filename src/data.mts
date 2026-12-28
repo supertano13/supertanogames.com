@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { ROBLOX_GROUP, ROBLOX_USER, WIX } from "./config.mts";
 import { codice, type Immagini } from "./immagini.mts";
-import { leggiProfilo } from "./profilo.mjs";
+import { BADGE, leggiProfilo } from "./profilo.mjs";
 
 export type Game = {
   name: string; url: string; description?: string; image?: string; visits: number;
@@ -66,10 +66,16 @@ export async function getEvents(): Promise<Evento[]> {
   }));
 }
 
-/** Solo i profili resi pubblici. Il ruolo "nascosto" in Netlify Identity ne nasconde uno. */
-export function pubblici(users: { id: string; roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string }[], immagini = new Map<string, Immagini>()): Profilo[] {
+const GRADI = Object.keys(BADGE);
+/** Più è basso, più il profilo sta in alto: badge nell'ordine di BADGE, poi admin senza badge, poi tutti gli altri. */
+const importanza = (p: Profilo) => (p.extra ? (p.extra.badge.length ? Math.min(...p.extra.badge.map((b: string) => GRADI.indexOf(b))) : GRADI.length) : GRADI.length + 1);
+
+/** Solo i profili resi pubblici, dal più importante; a pari importanza prima chi si è iscritto prima. Il ruolo "nascosto" in Netlify Identity ne nasconde uno. */
+export function pubblici(users: { id: string; roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string; createdAt?: string }[], immagini = new Map<string, Immagini>()): Profilo[] {
   return users
     .filter((u) => u.confirmedAt && !u.roles?.includes("nascosto"))
+    .sort((a, b) => (Date.parse(a.createdAt ?? "") || Infinity) - (Date.parse(b.createdAt ?? "") || Infinity) || 0)
     .map((u) => { const c = codice(u.id); return { ...leggiProfilo(u.userMetadata, u.roles?.includes("admin"), immagini.get(c)), codice: c }; })
-    .filter((p) => p.pubblico && p.nickname);
+    .filter((p) => p.pubblico && p.nickname)
+    .sort((a, b) => importanza(a) - importanza(b));
 }
