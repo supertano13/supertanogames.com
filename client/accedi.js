@@ -1,5 +1,6 @@
 import { acceptInvite, getSettings, getUser, handleAuthCallback, login, oauthLogin, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
 import { nickValido } from "../src/profilo.mjs";
+import { AVVISO, libero } from "./nickname.js";
 
 const q = (id) => document.getElementById(id);
 const TESTI = { accedi: "Accedi", registrati: "Crea il profilo", dimenticata: "Invia il link", nuova: "Salva la password" };
@@ -42,6 +43,7 @@ q("modulo").addEventListener("submit", async (e) => {
   try {
     if (modo === "accedi") { await login(mail, pass); return entra(); }
     if (modo === "registrati") {
+      if (!(await libero(nick))) return stato(AVVISO, true);
       const u = await signup(mail, pass, { nickname: nick });
       if (u.confirmedAt) return entra();
       cambia("accedi"); stato("Ti abbiamo mandato un'email: apri il link per confermare l'account.");

@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { ROBLOX_GROUP, ROBLOX_USER, WIX } from "./config.mts";
 import { codice, type Immagini } from "./immagini.mts";
-import { BADGE, leggiProfilo } from "./profilo.mjs";
+import { BADGE, essenza, leggiProfilo } from "./profilo.mjs";
 
 export type Game = {
   name: string; url: string; description?: string; image?: string; visits: number;
@@ -70,12 +70,19 @@ const GRADI = Object.keys(BADGE);
 /** Più è basso, più il profilo sta in alto: badge nell'ordine di BADGE, poi admin senza badge, poi tutti gli altri. */
 const importanza = (p: Profilo) => (p.extra ? (p.extra.badge.length ? Math.min(...p.extra.badge.map((b: string) => GRADI.indexOf(b))) : GRADI.length) : GRADI.length + 1);
 
+type Utente = { id: string; roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string; createdAt?: string };
+
+/** I nickname degli admin, quindi anche di chi ha un badge: nessun altro può usarli, neanche se il profilo dell'admin è privato. */
+export const tutelati = (users: Utente[]) => new Set(users.filter((u) => u.confirmedAt && u.roles?.includes("admin"))
+  .map((u) => essenza(leggiProfilo(u.userMetadata, true).nickname)).filter(Boolean));
+
 /** Solo i profili resi pubblici, dal più importante; a pari importanza prima chi si è iscritto prima. Il ruolo "nascosto" in Netlify Identity ne nasconde uno. */
-export function pubblici(users: { id: string; roles?: string[]; userMetadata?: Record<string, unknown>; confirmedAt?: string; createdAt?: string }[], immagini = new Map<string, Immagini>()): Profilo[] {
+export function pubblici(users: Utente[], immagini = new Map<string, Immagini>()): Profilo[] {
+  const riservati = tutelati(users);
   return users
     .filter((u) => u.confirmedAt && !u.roles?.includes("nascosto"))
     .sort((a, b) => (Date.parse(a.createdAt ?? "") || Infinity) - (Date.parse(b.createdAt ?? "") || Infinity) || 0)
     .map((u) => { const c = codice(u.id); return { ...leggiProfilo(u.userMetadata, u.roles?.includes("admin"), immagini.get(c)), codice: c }; })
-    .filter((p) => p.pubblico && p.nickname)
+    .filter((p) => p.pubblico && p.nickname && (p.extra || !riservati.has(essenza(p.nickname))))
     .sort((a, b) => importanza(a) - importanza(b));
 }

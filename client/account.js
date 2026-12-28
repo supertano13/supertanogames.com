@@ -1,6 +1,7 @@
 import { getUser, logout, updateUser } from "@netlify/identity";
 import { carta, classeCarta } from "../src/carta.mjs";
 import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_GIF, MAX_IMMAGINE, MAX_LINK, PEZZO, nickValido, SFONDI } from "../src/profilo.mjs";
+import { AVVISO, libero } from "./nickname.js";
 
 const q = (id) => document.getElementById(id);
 const stato = (t, errore = false) => { if (errore) scrollTo({ top: 0 }); q("stato").textContent = t; q("stato").classList.toggle("no", errore); };
@@ -89,6 +90,8 @@ else {
   anteprima();
   q("profilo").hidden = q("azioni").hidden = q("anteprima").hidden = q("immagini").hidden = false; stato(p.nickname ? "" : "Scegli un nickname per completare il profilo.");
 
+  if (!admin && p.nickname) libero(p.nickname).then((si) => { if (!si) stato(`${AVVISO} Intanto il tuo profilo non compare nella pagina Profili.`, true); });
+
   q("profilo").addEventListener("submit", async (e) => {
     e.preventDefault();
     const nuovi = dati();
@@ -96,6 +99,7 @@ else {
     if (admin && righeLink().some((l) => (l.testo || l.url) && !(l.testo && linkValido(l.url)))) return stato("Controlla i collegamenti: servono un testo e un indirizzo che inizia con https://.", true);
     stato("Salvataggio…");
     try {
+      if (!admin && !(await libero(nuovi.nickname))) return stato(AVVISO, true);
       await updateUser({ data: nuovi });
       stato(q("pubblico").checked ? "Salvato. Il profilo comparirà nella pagina Profili entro un minuto." : "Salvato. Il profilo è privato.");
     } catch (err) { console.warn(err); stato("Salvataggio non riuscito. Riprova.", true); }

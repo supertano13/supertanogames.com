@@ -21,7 +21,11 @@ export const PEZZO = 3 * MB;
 const NICK = /^[\p{L}\p{N}][\p{L}\p{N}_. -]{1,18}[\p{L}\p{N}]$/u;
 const RISERVATI = /supertano|admin|moderator|staff|tinteractive/i;
 
-export const nickValido = (n, admin = false) => NICK.test(n) && (admin || !RISERVATI.test(n.replace(/[_. -]/g, "")));
+const SIMILI = { 0: "o", 1: "i", l: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ѕ: "s", к: "k", м: "m", т: "t", н: "h", в: "b", α: "a", ο: "o", ε: "e", ι: "i", τ: "t" };
+/** Riduce un nickname all'essenziale: "S0me.Tímes" e "Sometimes" diventano uguali. */
+export const essenza = (n) => String(n).normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "").replace(/./gu, (c) => SIMILI[c] ?? c);
+
+export const nickValido = (n, admin = false) => NICK.test(n) && (admin || !RISERVATI.test(essenza(n)));
 const uno = (lista, v) => (lista.includes(v) ? v : lista[0]);
 const riga = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 

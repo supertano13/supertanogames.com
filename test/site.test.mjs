@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import site from "../netlify/functions/site.mts";
 import profiliFn from "../netlify/functions/profili.mts";
 import elimina from "../netlify/functions/elimina-account.mts";
-import { pubblici } from "../src/data.mts";
+import { pubblici, tutelati } from "../src/data.mts";
 import { profili } from "../src/render.mts";
 import { leggiProfilo, linkValido, nickValido } from "../src/profilo.mjs";
 import { codice, formato } from "../src/immagini.mts";
@@ -111,4 +111,13 @@ test("profili in ordine di importanza, poi di iscrizione", () => {
   const u = (id, nickname, giorno, badge) => ({ id, confirmedAt: "x", createdAt: giorno && `2026-12-${String(giorno).padStart(2, "0")}T10:00:00Z`, roles: badge ? ["admin"] : [], userMetadata: { nickname, pubblico: true, extra: { badge: badge ?? ["fondatore"] } } });
   const l = pubblici([u("1", "Senza data"), u("2", "Nuovo", 20), u("3", "Vecchio", 10), u("4", "Admin", 1, []), u("5", "Vip", 1, ["vip"]), u("6", "Staff due", 9, ["staff"]), u("7", "Staff uno", 5, ["staff", "vip"]), u("8", "Capo", 27, ["staff", "fondatore"])]);
   assert.deepEqual(l.map((p) => p.nickname), ["Capo", "Staff uno", "Staff due", "Vip", "Admin", "Vecchio", "Nuovo", "Senza data"]);
+});
+
+test("i nickname degli admin sono tutelati, imitazioni comprese", () => {
+  const u = (id, nickname, roles = [], pubblico = true) => ({ id, confirmedAt: "x", roles, userMetadata: { nickname, pubblico } });
+  const l = pubblici([u("1", "Sometimes", ["admin"]), u("2", "sometimes"), u("3", "S0me_Tímes"), u("4", "Riservato", ["admin"], false), u("5", "R1servato"), u("6", "Volpe"), u("7", "volpe")]);
+  assert.deepEqual(l.map((p) => p.nickname), ["Sometimes", "Volpe", "volpe"]);
+  assert.equal(tutelati([u("1", "Volpe"), u("2", "", ["admin"])]).size, 0);
+  for (const n of ["Supertan0", "Adm1n", "Súper Tano", "$taff", "Supertano¹³"]) assert.ok(!nickValido(n), n);
+  for (const n of ["Luca", "Giulia 2010", "Volpe_13", "Лена"]) assert.ok(nickValido(n), n);
 });
