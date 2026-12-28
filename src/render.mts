@@ -1,6 +1,6 @@
 import { DESCRIPTION, EMAIL, NAME, PROJECTS, SITE, SOCIAL } from "./config.mts";
 import type { Evento, Game, Profilo } from "./data.mts";
-import { carta, classeCarta, volto } from "./carta.mjs";
+import { carta, classeCarta, stileCarta, volto } from "./carta.mjs";
 import { esc, intro, layout } from "./layout.mjs";
 import { PAGES } from "./pages.mjs";
 
@@ -118,7 +118,7 @@ export function eventi(events: Evento[] | null): string {
 
 export function profili(p: Profilo[] | null): string {
   const lista = p === null ? "<p>I profili non sono disponibili in questo momento.</p>" : p.length
-    ? `<ul class="lista">${p.map((x) => `<li class="${classeCarta(x)}" data-codice="${x.codice}">${carta(x)}</li>`).join("\n")}</ul>`
+    ? `<ul class="lista">${p.map((x) => `<li class="${classeCarta(x)}" style="${stileCarta(x)}" data-codice="${x.codice}">${carta(x)}</li>`).join("\n")}</ul>`
     : "<p>Ancora nessun profilo pubblico. Il primo può essere il tuo.</p>";
   return pagina("/profili", "Profili", "Qui compare solo chi ha scelto di essere pubblico.", `<section><h2>Community</h2>${lista}
 <p style="margin-top:28px"><a class="btn black" href="/account">Il mio profilo</a></p>

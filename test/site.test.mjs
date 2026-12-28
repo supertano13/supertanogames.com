@@ -121,3 +121,10 @@ test("i nickname degli admin sono tutelati, imitazioni comprese", () => {
   for (const n of ["Supertan0", "Adm1n", "Súper Tano", "$taff", "Supertano¹³"]) assert.ok(!nickValido(n), n);
   for (const n of ["Luca", "Giulia 2010", "Volpe_13", "Лена"]) assert.ok(nickValido(n), n);
 });
+
+test("colore tema: per tutti, solo colori validi", () => {
+  const una = (tema) => pubblici([{ id: "1", confirmedAt: "x", userMetadata: { nickname: "Volpe", pubblico: true, tema } }]);
+  assert.match(profili(una("#FFC71F")), /class="carta profilo tema" style="--tema:#ffc71f;--su:#000"/);
+  assert.match(profili(una("#7a3cff")), /--su:#fff/);
+  for (const t of [undefined, "", "red", "#fff", '#ffffff;x:"', ["#ffffff", 1], {}]) assert.equal(una(t)[0].tema, "");
+});

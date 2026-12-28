@@ -1,6 +1,6 @@
 import { getUser, logout, updateUser } from "@netlify/identity";
-import { carta, classeCarta } from "../src/carta.mjs";
-import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_GIF, MAX_IMMAGINE, MAX_LINK, PEZZO, nickValido, SFONDI } from "../src/profilo.mjs";
+import { carta, classeCarta, stileCarta } from "../src/carta.mjs";
+import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_GIF, MAX_IMMAGINE, MAX_LINK, PEZZO, nickValido, SFONDI, TEMI } from "../src/profilo.mjs";
 import { AVVISO, libero } from "./nickname.js";
 
 const q = (id) => document.getElementById(id);
@@ -29,6 +29,10 @@ else {
   const p = leggiProfilo(utente.userMetadata, admin, io ?? {});
   q("nick").value = p.nickname; q("bio").value = p.bio; q("pubblico").checked = p.pubblico;
   scelte("avatar", "avatar", AVATAR, p.avatar); scelte("colori", "colore", COLORI, p.colore);
+  const suo = p.tema && !TEMI.includes(p.tema);
+  q("temi").innerHTML = [["", "Nessun tema"], ...TEMI.map((t, i) => [t, `Tema ${i + 1}`]), ["altro", "Colore a scelta"]].map(([v, nome]) =>
+    `<label><input type="radio" name="tema" value="${v}" ${v === (suo ? "altro" : p.tema) ? "checked" : ""} aria-label="${nome}"><span ${v.startsWith("#") ? `style="--c:${v}"` : ""}>${v === "" ? "🚫" : v === "altro" ? "🎨" : ""}</span></label>`).join("")
+    + `<input type="color" id="tema-suo" value="${suo ? p.tema : "#ff5ea8"}" aria-label="Scegli il colore del tema" ${suo ? "" : "hidden"}>`;
   q("gioco").replaceChildren(...GIOCHI.map((g) => new Option(g || "Nessuno", g, false, g === p.gioco)));
 
   const f = q("profilo").elements, ELENCHI = { font: FONT, nome: EFFETTI_NOME, cornice: CORNICI, carta: EFFETTI_CARTA, sfondo: SFONDI };
@@ -43,12 +47,13 @@ else {
   }
   const righeLink = () => [...q("x-link").children].map((r) => ({ testo: r.querySelector("[data-testo]").value.trim(), url: r.querySelector("[data-url]").value.trim() }));
   const dati = () => ({
-    nickname: q("nick").value.trim(), bio: q("bio").value.trim(), avatar: f.avatar.value, colore: f.colore.value, gioco: q("gioco").value, pubblico: q("pubblico").checked,
+    nickname: q("nick").value.trim(), bio: q("bio").value.trim(), avatar: f.avatar.value, colore: f.colore.value, tema: f.tema.value === "altro" ? q("tema-suo").value : f.tema.value, gioco: q("gioco").value, pubblico: q("pubblico").checked,
     ...(admin && { extra: { ...Object.fromEntries(Object.keys(ELENCHI).map((k) => [k, q(`x-${k}`).value])), badge: [...q("x-badge").querySelectorAll(":checked")].map((i) => i.value), link: righeLink().filter((l) => l.testo && linkValido(l.url)) } }),
   });
   const anteprima = () => {
     const x = leggiProfilo(dati(), admin, io ?? {}); x.nickname ||= "Il tuo nickname";
-    q("carta").className = classeCarta(x); q("carta").innerHTML = carta(x);
+    q("carta").className = classeCarta(x); q("carta").style.cssText = stileCarta(x); q("carta").innerHTML = carta(x);
+    q("tema-suo").hidden = f.tema.value !== "altro";
     for (const t of ["foto", "banner"]) document.querySelector(`[data-togli=${t}]`).hidden = !io?.[t];
   };
   q("profilo").addEventListener("input", anteprima);

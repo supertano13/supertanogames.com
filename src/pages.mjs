@@ -142,7 +142,8 @@ export const PAGES = [
   <label class="name">Nickname<input id="nick" minlength="3" maxlength="20" autocomplete="off" required><span class="nota">Non usare il tuo nome vero.</span></label>
   <label class="name">Qualcosa su di te (facoltativo)<textarea id="bio" rows="3" maxlength="140"></textarea><span class="nota">Niente indirizzo, scuola o telefono: chiunque può leggerlo.</span></label>
   <fieldset><legend>Avatar</legend><div class="scelte" id="avatar"></div></fieldset>
-  <fieldset><legend>Colore</legend><div class="scelte" id="colori"></div></fieldset>
+  <fieldset><legend>Colore dell'avatar</legend><div class="scelte" id="colori"></div></fieldset>
+  <fieldset><legend>Colore tema</legend><p class="nota">Colora la tua carta: sfondo, bordo e collegamenti.</p><div class="scelte" id="temi"></div></fieldset>
   <label class="name">Gioco preferito<select id="gioco"></select></label>
   <label class="ok"><input type="checkbox" id="pubblico"><span>Mostra il mio profilo nella pagina <a href="/profili">Profili</a>.</span></label>
   <div class="opzioni" data-admin hidden>

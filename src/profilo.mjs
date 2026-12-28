@@ -1,6 +1,9 @@
 // Regole del profilo, usate sia dal browser sia dal server.
 export const AVATAR = ["😎", "🤘", "🦊", "🐼", "🐸", "👾", "🤖", "🚀", "🎧", "⚡", "🐲", "🍕"];
 export const COLORI = ["#0066f5", "#d92332", "#ffc71f", "#08784a", "#7a3cff", "#10131f"];
+/** Colori pronti per il tema della carta. L'utente può anche sceglierne uno suo. */
+export const TEMI = ["#0066f5", "#00a6c8", "#08784a", "#ffc71f", "#ff7a1a", "#d92332", "#e83e9c", "#7a3cff"];
+export const temaValido = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : "");
 export const GIOCHI = ["", "The Last Shift: Facility 09", "Diventa Huggy Wuggy", "Troll tower dei cloni", "Escape of Teddy", "Trova il detonatore", "Parkoure 2D"];
 
 // Opzioni riservate agli admin. La prima voce è sempre quella predefinita.
@@ -56,7 +59,7 @@ export function leggiProfilo(meta = {}, admin = false, immagini = {}) {
   return {
     nickname: nickValido(nick, admin) ? nick : "",
     bio: riga(meta.bio, 140),
-    avatar: uno(AVATAR, meta.avatar), colore: uno(COLORI, meta.colore), gioco: uno(GIOCHI, meta.gioco),
+    avatar: uno(AVATAR, meta.avatar), colore: uno(COLORI, meta.colore), gioco: uno(GIOCHI, meta.gioco), tema: temaValido(meta.tema),
     pubblico: meta.pubblico === true,
     foto: foto && (admin || !foto.gif) ? foto.url : "",
     banner: admin && banner ? banner.url : "",
