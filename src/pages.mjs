@@ -123,6 +123,7 @@ export const PAGES = [
     <button class="btn black" id="vai">Accedi</button>
   </form>
   <button class="btn white" id="google" type="button" hidden>Continua con Google</button>
+  <button class="btn white" id="tag" type="button">Accedi con un tag NFC</button>
   <button class="btn white small" id="persa" type="button">Password dimenticata</button>
   <p class="stato" id="stato" role="status"></p>
 </div>
@@ -156,12 +157,24 @@ export const PAGES = [
   </div>
   <button class="btn black">Salva</button>
 </form>
+<section class="panel" id="nfc" hidden>
+  <div><h2 class="titoletto">Accesso con NFC</h2><p class="nota">Crea un tag da avvicinare al telefono per entrare senza scrivere la password. Funziona come una chiave: chi ce l'ha può entrare nel tuo account. Se lo perdi, disattivalo da qui.</p></div>
+  <form class="maker" id="nfc-modulo">
+    <label class="name">Conferma la password<input id="nfc-pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn black small" id="nfc-crea">Crea il tag</button>
+  </form>
+  <div id="nfc-pronto" hidden><div class="riga"><button class="btn black small" id="nfc-scrivi" type="button">Scrivi sul tag</button><button class="btn white small" id="nfc-copia" type="button">Copia il link</button></div>
+  <p class="nota">Quello che c'è già nel tag viene sostituito. Puoi anche scrivere il link con un'app come NFC Tools, scegliendo il record URL.</p></div>
+  <p class="stato" id="stato-nfc" role="status"></p>
+  <button class="btn white small" id="nfc-togli" type="button" hidden>Disattiva il tag</button>
+</section>
 <div class="riga" id="azioni" hidden><button class="btn mist" id="esci" type="button">Esci</button><button class="btn rosso" id="elimina" type="button">Elimina account</button></div>`, "stretto") },
 
   { path: "/privacy", title: "Privacy" + S, description: "Quali dati usa supertanogames.com e come puoi cancellarli.",
     main: pagina("Privacy", "Quali dati usiamo su questo sito e perché.", `<div class="testo">
 <h2>Account e profilo</h2><p>Se ti registri salviamo email, password in forma cifrata, nickname e ciò che scrivi nel profilo. Servono a farti accedere e a mostrare il profilo. Il servizio è gestito da Netlify. Se scegli Google, riceviamo da Google email e nome.</p>
 <p>La foto profilo è salvata su Netlify. Dalle foto PNG e JPG togliamo i dati nascosti, come la posizione. Chi ha il link diretto può aprire una foto anche se il profilo è privato. Togliendola o eliminando l'account la cancelliamo; una copia temporanea può restare visibile per qualche minuto.</p>
+<p>Se crei un tag NFC per accedere, conserviamo email e password cifrate con una chiave che si trova solo nel tag: senza il tag non possiamo leggerle. Le cancelliamo quando disattivi il tag o elimini l'account.</p>
 <p>Il profilo è privato finché non decidi di renderlo pubblico. Email e nome di Google non vengono mai mostrati.</p>
 <h2>Moduli</h2><p>Quello che scrivi nei moduli ci arriva via email tramite Web3Forms. Lo usiamo solo per risponderti.</p>
 <h2>Altri servizi</h2><p>Il sito è ospitato da Netlify, che tratta dati tecnici come l'indirizzo IP. Le immagini dei giochi arrivano da Roblox e quelle degli eventi da Wix. Il video di Twitch parte solo se lo avvii tu.</p>

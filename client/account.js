@@ -2,6 +2,7 @@ import { getUser, logout, updateUser } from "@netlify/identity";
 import { carta, classeCarta, stileCarta } from "../src/carta.mjs";
 import { AVATAR, BADGE, COLORI, CORNICI, EFFETTI_CARTA, EFFETTI_NOME, FONT, GIOCHI, leggiProfilo, linkValido, MAX_GIF, MAX_IMMAGINE, MAX_LINK, PEZZO, nickValido, SFONDI, TEMI } from "../src/profilo.mjs";
 import { AVVISO, libero } from "./nickname.js";
+import { chiamaNfc, leggeNfc, scriviTag, spiegaNfc } from "./nfc.js";
 
 const q = (id) => document.getElementById(id);
 const stato = (t, errore = false) => { if (errore) scrollTo({ top: 0 }); q("stato").textContent = t; q("stato").classList.toggle("no", errore); };
@@ -109,6 +110,32 @@ else {
       stato(q("pubblico").checked ? "Salvato. Il profilo comparirà nella pagina Profili entro un minuto." : "Salvato. Il profilo è privato.");
     } catch (err) { console.warn(err); stato("Salvataggio non riuscito. Riprova.", true); }
     scrollTo({ top: 0 });
+  });
+  const statoNfc = (t, errore = false) => { q("stato-nfc").textContent = t; q("stato-nfc").classList.toggle("no", errore); };
+  const tagAttivo = (si) => { q("nfc-togli").hidden = !si; q("nfc-crea").textContent = si ? "Crea un nuovo tag" : "Crea il tag"; };
+  let link = "";
+  chiamaNfc("GET").then((r) => { tagAttivo(r.attivo); q("nfc").hidden = false; }).catch((e) => console.warn(e));
+  q("nfc-modulo").addEventListener("submit", async (e) => {
+    e.preventDefault(); q("nfc-crea").disabled = true; statoNfc("Un momento…");
+    try {
+      ({ link } = await chiamaNfc("POST", "", { password: q("nfc-pass").value }));
+      q("nfc-pass").value = ""; tagAttivo(true); q("nfc-pronto").hidden = false; q("nfc-scrivi").hidden = !leggeNfc;
+      statoNfc(leggeNfc ? "Ora tocca «Scrivi sul tag» e avvicina il tag al telefono." : "Ora copia il link e scrivilo nel tag.");
+    } catch (err) { statoNfc(err.message, true); } finally { q("nfc-crea").disabled = false; }
+  });
+  q("nfc-scrivi").addEventListener("click", async () => {
+    statoNfc("Avvicina il tag al retro del telefono e tienilo fermo.");
+    try { await scriviTag(link); statoNfc("Tag scritto. Esci dall'account e avvicinalo per provarlo."); }
+    catch (err) { console.warn(err); statoNfc(spiegaNfc(err), true); }
+  });
+  q("nfc-copia").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(link); statoNfc("Link copiato. Non mandarlo a nessuno: fa entrare nel tuo account."); }
+    catch { statoNfc("Copia non riuscita. Riprova.", true); }
+  });
+  q("nfc-togli").addEventListener("click", async () => {
+    if (!confirm("Disattivare il tag? Non farà più entrare nel tuo account.")) return;
+    try { await chiamaNfc("DELETE"); link = ""; tagAttivo(false); q("nfc-pronto").hidden = true; statoNfc("Tag disattivato."); }
+    catch (err) { statoNfc(err.message, true); }
   });
   q("esci").addEventListener("click", async () => { await logout().catch(() => {}); esci(); });
   q("elimina").addEventListener("click", async () => {
