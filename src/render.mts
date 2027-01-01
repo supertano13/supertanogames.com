@@ -9,8 +9,8 @@ export type Info = { games: Game[] | null; events: Evento[] | null; now: Date };
 
 const S = ` | ${NAME}`;
 const LIVE = [
-  { path: "/giochi", title: "Tutti i giochi di Supertano13" + S, description: "Tutti i giochi di Supertano13 (T Interactive Studios): quelli su Roblox con visite e giocatori online in tempo reale, quelli per PC e quelli da giocare nel browser." },
-  { path: "/eventi", title: "Eventi" + S, description: "Gli eventi della community di supertano13." },
+  { path: "/giochi", title: "Tutti i giochi di Supertano13" + S, description: "Tutti i giochi di Supertano13: quelli su Roblox con visite e giocatori online in tempo reale, quelli per PC e quelli da giocare gratis nel browser." },
+  { path: "/eventi", title: "Eventi" + S, description: "Gli eventi della community di Supertano13 e T Interactive Studios: appuntamenti, traguardi e novità sui nostri giochi Roblox." },
   { path: "/profili", title: "Profili" + S, description: "I profili pubblici della community." },
   { path: "/info", title: "Informazioni in tempo reale" + S, description: DESCRIPTION },
 ];

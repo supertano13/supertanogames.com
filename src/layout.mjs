@@ -3,7 +3,7 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 
 const MENU = [["/giochi", "Giochi"], ["/gioca", "Gioca"], ["/eventi", "Eventi"], ["/live", "Live"], ["/profili", "Profili"], ["/richiesta", "Crea un sito"], ["/contattaci", "Contatti"]];
 const SOCIAL = [["https://www.youtube.com/@supertano13", "YouTube"], ["https://discord.gg/9peNtKxvCc", "Discord"], ["https://www.tiktok.com/@supertano13", "TikTok"], ["https://www.twitch.tv/supertano13", "Twitch"], ["https://x.com/supertano13", "X"], ["https://www.roblox.com/it/communities/913728039/", "Roblox"], ["https://supertano13.itch.io/", "itch.io"]];
-const ALTRO = [["/scarica", "Scarica"], ["/timer", "Timer"], ["/dona", "Dona"], ["/lavora-con-noi", "Lavora con noi"], ["https://tchat.supertanogames.com/", "T Chat"], ["https://wix.supertanogames.com/", "Vecchio sito"], ["/info", "Dati in tempo reale"], ["/privacy", "Privacy"], ["/cookie", "Cookie"]];
+const ALTRO = [["/scarica", "Scarica"], ["/timer", "Timer"], ["/dona", "Dona"], ["/lavora-con-noi", "Lavora con noi"], ["/tchat", "Tchat Beta"], ["https://wix.supertanogames.com/", "Vecchio sito"], ["/info", "Dati in tempo reale"], ["/privacy", "Privacy"], ["/cookie", "Cookie"]];
 const links = (l, qui) => l.map(([h, t]) => `<a href="${h}"${h === qui ? ' aria-current="page"' : ""}>${t}</a>`).join("\n      ");
 
 /** Struttura comune a tutte le pagine, sia quelle fisse sia quelle generate dal vivo. */
@@ -21,6 +21,9 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${SITE}${esc(path)}">
+<meta property="og:image" content="${SITE}/img/favicon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@supertano13">
 <link rel="alternate" type="text/markdown" title="Versione per AI" href="/llms.txt">
 <link rel="icon" href="/img/favicon.png">
 <link rel="preload" href="/font/outfit.woff2" as="font" type="font/woff2" crossorigin>

@@ -18,7 +18,9 @@ function reply(body: string, type: keyof typeof TYPES, complete = true) {
 const orNull = <T,>(p: Promise<T>, name: string) => p.catch((e) => { console.error(`${name}:`, e.message); return null; });
 
 export default async (req: Request) => {
-  const path = new URL(req.url).pathname, now = new Date();
+  const url = new URL(req.url), path = url.pathname, now = new Date();
+  // Un solo indirizzo per pagina: /giochi/ porta a /giochi.
+  if (path.length > 1 && path.endsWith("/")) return new Response(null, { status: 301, headers: { location: path.replace(/^\/+|\/+$/g, "").replace(/^/, "/") + url.search } });
   if (path === "/sitemap.xml") return reply(sitemap(), "xml");
   if (path === "/giochi") { const g = await orNull(getGames(), "Roblox"); return reply(giochi(g, now), "html", g !== null); }
   if (path === "/eventi") { const e = await orNull(getEvents(), "Eventi"); return reply(eventi(e), "html", e !== null); }

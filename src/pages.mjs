@@ -34,7 +34,7 @@ export const PAGES = [
   { path: "/richiesta", file: "richiesta", title: "Personalizza il tuo sito" + S, scripts: ["/richiesta.js"],
     description: "Scegli aspetto, pagine e funzioni del tuo sito e invia la richiesta a T Interactive Studios." },
 
-  { path: "/supertano13", title: "Chi è Supertano13" + S, description: "Supertano13 crea giochi Roblox con T Interactive Studios. Qui trovi i suoi giochi e i canali ufficiali.",
+  { path: "/supertano13", title: "Chi è Supertano13" + S, description: "Chi è Supertano13: crea giochi Roblox e per PC con il suo studio, T Interactive Studios. Qui trovi i suoi giochi principali, i canali ufficiali e i contatti.",
     head: grafo({ "@type": "ProfilePage", "@id": `${U}/supertano13`, url: `${U}/supertano13`, inLanguage: "it", isPartOf: { "@id": `${U}/#website` }, mainEntity: { "@id": `${U}/#supertano13` } }, persona, studio, sito),
     main: pagina("Chi è Supertano13", "Crea giochi Roblox con T Interactive Studios, il suo studio.", `<section class="testo">
 <p>T Interactive Studios è lo studio di Supertano13, conosciuto anche come Supertano13's games. Dal 2023 realizza giochi per Roblox e PC, strumenti e siti web. Il sito ufficiale è <a href="/">supertanogames.com</a>.</p>
@@ -80,11 +80,26 @@ export const PAGES = [
   ${invia}
 </form>`, "stretto") },
 
-  { path: "/live", title: "Live" + S, description: "Guarda la diretta Twitch di supertano13 e trova gli altri canali.", scripts: ["/live.js"],
+  { path: "/tchat", title: "Tchat Beta (T Chat), assistente AI in italiano" + S, description: "Tchat Beta, o T Chat, è l'assistente AI in italiano di T Interactive Studios: risponde alle domande, crea immagini e file, cerca notizie e meteo.",
+    main: pagina("Tchat Beta", "L'assistente AI in italiano di T Interactive Studios, nel browser e su Android.", `<div class="riga"><a class="btn black" href="https://tchat.supertanogames.com/">Apri Tchat Beta</a></div>
+<section class="testo"><h2>Che cos'è Tchat</h2>
+<p>Tchat, scritto anche T Chat, è l'intelligenza artificiale creata da <a href="/supertano13">Supertano13</a> e T Interactive Studios. È in versione beta: funziona già, ma continuiamo a migliorarla.</p>
+<h2>Cosa può fare</h2>
+<ul>
+<li>Rispondere alle tue domande in italiano</li>
+<li>Creare immagini e file</li>
+<li>Cercare le ultime notizie, il meteo di una città e gli orari dei mezzi</li>
+<li>Fare calcoli, cambiare valuta, prendere note e impostare promemoria</li>
+</ul>
+<h2>Come si usa</h2>
+<p>Apri <a href="https://tchat.supertanogames.com/">tchat.supertanogames.com</a> e scrivi il tuo messaggio. Se accedi con Google, puoi salvare e rivedere le conversazioni. L'app per Android si scarica dalla stessa pagina.</p>
+<p>Hai trovato un problema? <a href="/contattaci">Scrivici</a>.</p></section>`, "stretto") },
+
+  { path: "/live", title: "Live" + S, description: "Guarda la diretta Twitch di Supertano13 direttamente dal sito e trova i video e gli altri canali ufficiali: YouTube e TikTok.", scripts: ["/live.js"],
     main: pagina("Live", "La diretta va in onda su Twitch. Se il canale è spento, trovi i video su YouTube.", `<div class="schermo" id="schermo"><p>Il video viene caricato da Twitch, che può usare i propri cookie.</p><button class="btn white" id="avvia" type="button">Guarda la diretta</button></div>
 <div class="riga"><a class="btn black" href="https://www.twitch.tv/supertano13">Apri Twitch</a><a class="btn mist" href="https://www.youtube.com/@supertano13">Video su YouTube</a><a class="btn mist" href="https://www.tiktok.com/@supertano13">TikTok</a></div>`) },
 
-  { path: "/gioca", title: "Gioca nel browser" + S, description: "I giochi del sito da giocare subito nel browser, gratis: Space Dodge, Pacman e T-Rex.", scripts: ["/gioca.js"],
+  { path: "/gioca", title: "Gioca nel browser" + S, description: "Gioca gratis nel browser a Space Dodge, Pacman e T-Rex: nessuna installazione, funzionano su PC e telefono. I mini giochi di T Interactive Studios.", scripts: ["/gioca.js"],
     main: pagina("Gioca", "I giochi del nostro primo sito, da giocare subito senza installare niente.", [
       gioco("space-dodge", "Space Dodge", "Schiva gli ostacoli finché puoi. Muoviti con le frecce, o tieni premuto un lato dello schermo.", [["Facile", "facile"], ["Hard", "hard"], ["Impossibile", "impossibile"]]),
       gioco("pacman", "Pacman", "Mangia tutti i puntini e scappa dai fantasmi. Usa le frecce, o scorri con il dito. N inizia una partita, P mette in pausa, S toglie i suoni.", [["Gioca"]], `Basato sul <a href="https://github.com/daleharvey/pacman">Pacman di Dale Harvey</a>.`),
@@ -101,7 +116,7 @@ export const PAGES = [
 <ul class="lista eventi" id="timer"></ul>
 <p class="nota">I timer restano salvati solo in questo browser.</p>`) },
 
-  { path: "/scarica", title: "Scarica" + S, description: "Scarica Parkoure 2D e T Browser per Windows.",
+  { path: "/scarica", title: "Scarica" + S, description: "Scarica i programmi di T Interactive Studios per Windows: Parkoure 2D, il nostro gioco di parkour in due dimensioni, e T Browser, il browser dello studio.",
     main: pagina("Scarica", "I nostri programmi per Windows.", `<ul class="lista eventi">
 <li class="carta"><img src="/img/parkour.webp" alt=""><h3>Parkoure 2D</h3><p>La prima versione del nostro gioco di parkour in due dimensioni, per Windows a 64 bit.</p><div class="riga"><a class="btn black" href="https://www.dropbox.com/scl/fo/v2kjwdvceybxjh2wmc0hu/AHbtbS_QZIslUEfMKyKUACY?rlkey=hbxurutdf9s4soogtfggxxrl9&amp;st=rz4cgnam&amp;dl=1">Scarica</a><a class="btn white" href="https://supertano13.itch.io/parkure-2d">Pagina itch.io</a></div></li>
 <li class="carta"><h3>T Browser</h3><p>Il browser dello studio, da installare su Windows.</p><a class="btn black" href="https://www.dropbox.com/scl/fi/ysyfg49wmwujciqcaq8wh/TBrowser-Installer.exe?rlkey=nqduiiws3xi0mnb4za08hu8fd&amp;st=yab3eza0&amp;dl=1">Scarica</a></li>

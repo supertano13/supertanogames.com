@@ -9,7 +9,7 @@ export const ROBLOX_GROUP = "913728039";
 export const ROBLOX_USER = "7334959934";
 
 export const PROJECTS = [
-  { name: "T Chat", url: "https://tchat.supertanogames.com/", text: "l'assistente AI di supertano13, in beta" },
+  { name: "Tchat Beta (T Chat)", url: "https://tchat.supertanogames.com/", text: "l'assistente AI in italiano di supertano13, in beta" },
   { name: "Siti web su misura", url: `${SITE}/richiesta`, text: "anteprima dal vivo e modulo di richiesta" },
   { name: "Vecchio sito", url: "https://wix.supertanogames.com/", text: "il sito precedente, su Wix" },
 ];
