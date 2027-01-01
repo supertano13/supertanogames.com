@@ -48,6 +48,10 @@ test("versioni per le AI", async () => {
   assert.equal(JSON.parse((await get("/info.json")).t).events[0].title, "500 visite");
   assert.match((await get("/sitemap.xml")).t, /<loc>https:\/\/supertanogames.com\/live<\/loc>/);
 });
+test("barra finale: un solo indirizzo per pagina", async () => {
+  const { r } = await get("/giochi/");
+  assert.equal(r.status, 301); assert.equal(r.headers.get("location"), "/giochi");
+});
 test("fonti giù: pagine visibili e cache breve", async () => {
   globalThis.fetch = async () => { throw new Error("giù"); };
   for (const p of ["/giochi", "/eventi", "/info", "/llms.txt"]) {
