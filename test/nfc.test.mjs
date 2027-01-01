@@ -8,7 +8,8 @@ import { BlobsServer } from "@netlify/blobs/server";
 import { setEnvironmentContext } from "@netlify/blobs";
 import api from "../netlify/functions/nfc.mts";
 import elimina from "../netlify/functions/elimina-account.mts";
-import { haTag } from "../src/nfc.mts";
+import { chiavePubblica, FISSO, haTag, nomeDi } from "../src/nfc.mts";
+import { codice } from "../src/immagini.mts";
 import { segretoDa } from "../client/nfc.js";
 
 const S = "https://supertanogames.com", PASS = "password-giusta";
@@ -89,4 +90,38 @@ test("il segreto si legge solo dai link di accesso", () => {
   const s = "A-_".repeat(14) + "b";
   assert.equal(segretoDa(`${S}/accedi#nfc=${s}`), s);
   for (const l of [S, `${S}/accedi#nfc=corto`, `${S}/accedi#nfc=${s}x`, undefined]) assert.equal(segretoDa(l), null);
+});
+
+const FX = "F".repeat(43);
+/** Un utente nuovo con il link fisso, al posto di quello vero. */
+const conFisso = (id) => { Object.assign(FISSO, { di: codice(id), nome: nomeDi(FX), chiave: chiavePubblica(FX) }); };
+test("il link fisso resta valido se cambia la password o si crea un altro tag", async () => {
+  conFisso("u1"); come("u1");
+  assert.equal((await usa(FX)).status, 404, "prima di entrare con la password non c'è niente da aprire");
+  come("u1"); let g = await chiama("GET"); assert.equal(g.fisso, true); assert.equal(g.pronto, false);
+  assert.equal((await chiama("PUT", "", { password: "sbagliata" })).status, 401);
+  assert.equal((await chiama("PUT", "", { password: PASS }, "https://male.test")).status, 403);
+  assert.equal((await chiama("PUT", "", { password: PASS })).fisso, true); assert.equal((await chiama("GET")).pronto, true);
+  assert.equal((await usa(FX)).status, 200); assert.equal(cookies.get("nf_jwt"), "jwt-a@b.it");
+  const a = await crea(), b = await crea();
+  assert.equal((await usa(a)).status, 404); assert.equal((await usa(b)).status, 200); assert.equal((await usa(FX)).status, 200);
+  password = "nuova";
+  try {
+    const r = await usa(FX); assert.equal(r.status, 401); assert.match(r.errore, /si aggiorna da solo/);
+    come("u1"); await chiama("PUT", "", { password });
+    assert.equal((await usa(FX)).status, 200); assert.equal((await usa(b)).status, 401);
+  } finally { password = PASS; }
+});
+test("il link fisso vale solo per il suo utente", async () => {
+  come("u2"); const g = await chiama("GET"); assert.equal(g.fisso, false); assert.equal(g.pronto, false);
+  assert.equal((await chiama("PUT", "", { password: PASS })).fisso, false);
+});
+test("se si disattiva, il link fisso non torna da solo", async () => {
+  come("u1"); await chiama("PUT", "", { password: PASS }); assert.equal((await usa(FX)).status, 200);
+  come("u1"); await chiama("DELETE"); assert.equal((await usa(FX)).status, 404);
+  come("u1"); assert.equal((await chiama("PUT", "", { password: PASS })).fisso, false); await crea(); assert.equal((await usa(FX)).status, 404);
+});
+test("nel codice pubblico non c'è il link fisso", async () => {
+  const t = await readFile(new URL("../src/nfc.mts", import.meta.url), "utf8");
+  const [, nome] = t.match(/nome: "([0-9a-f]{64})"/); assert.doesNotMatch(t, /#nfc=[\w-]{43}/); assert.equal(nome.length, 64);
 });

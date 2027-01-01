@@ -158,7 +158,8 @@ export const PAGES = [
   <button class="btn black">Salva</button>
 </form>
 <section class="panel" id="nfc" hidden>
-  <div><h2 class="titoletto">Accesso con NFC</h2><p class="nota">Crea un tag da avvicinare al telefono per entrare senza scrivere la password. Funziona come una chiave: chi ce l'ha può entrare nel tuo account. Se lo perdi, disattivalo da qui.</p></div>
+  <div><h2 class="titoletto">Accesso con NFC</h2><p class="nota">Crea un tag da avvicinare al telefono per entrare senza scrivere la password. Funziona come una chiave: chi ce l'ha può entrare nel tuo account. Se lo perdi, disattivalo da qui.</p>
+  <p class="nota" id="nfc-fisso" hidden></p></div>
   <form class="maker" id="nfc-modulo">
     <label class="name">Conferma la password<input id="nfc-pass" type="password" autocomplete="current-password" required></label>
     <button class="btn black small" id="nfc-crea">Crea il tag</button>

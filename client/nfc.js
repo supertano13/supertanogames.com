@@ -16,6 +16,11 @@ export const spiegaNfc = (e) => ({
   NetworkError: "Il tag si è spostato o non è scrivibile. Riprova tenendolo fermo.",
 }[e.name] ?? "Non riesco a usare il tag. Riprova.");
 
+/** Dopo un accesso con la password: chi ha un link fisso lo tiene aggiornato. Se non riesce, si riprova al prossimo accesso. */
+export async function aggiornaFisso(password) {
+  try { if ((await chiamaNfc("GET")).fisso) await chiamaNfc("PUT", "", { password }); } catch (e) { console.warn(e); }
+}
+
 let ascolto;
 /** Aspetta i tag e passa il segreto di ognuno, o null se non è un tag di accesso. */
 export async function leggiTag(quando) {

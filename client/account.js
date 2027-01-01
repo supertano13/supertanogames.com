@@ -112,13 +112,14 @@ else {
     scrollTo({ top: 0 });
   });
   const statoNfc = (t, errore = false) => { q("stato-nfc").textContent = t; q("stato-nfc").classList.toggle("no", errore); };
-  const tagAttivo = (si) => { q("nfc-togli").hidden = !si; q("nfc-crea").textContent = si ? "Crea un nuovo tag" : "Crea il tag"; };
+  let fisso = false, pronto = false;
+  const tagAttivo = (si) => { q("nfc-fisso").hidden = !fisso; q("nfc-fisso").textContent = pronto ? "Il tuo link fisso è attivo. Resta valido anche se cambi password o crei un altro tag." : "Per attivare il tuo link fisso, esci ed entra una volta con email e password."; q("nfc-togli").hidden = !si && !fisso; q("nfc-crea").textContent = si ? "Crea un nuovo tag" : "Crea il tag"; };
   let link = "";
-  chiamaNfc("GET").then((r) => { tagAttivo(r.attivo); q("nfc").hidden = false; }).catch((e) => console.warn(e));
+  chiamaNfc("GET").then((r) => { ({ fisso, pronto } = r); tagAttivo(r.attivo); q("nfc").hidden = false; }).catch((e) => console.warn(e));
   q("nfc-modulo").addEventListener("submit", async (e) => {
     e.preventDefault(); q("nfc-crea").disabled = true; statoNfc("Un momento…");
     try {
-      ({ link } = await chiamaNfc("POST", "", { password: q("nfc-pass").value }));
+      ({ link, fisso } = await chiamaNfc("POST", "", { password: q("nfc-pass").value })); pronto = fisso;
       q("nfc-pass").value = ""; tagAttivo(true); q("nfc-pronto").hidden = false; q("nfc-scrivi").hidden = !leggeNfc;
       statoNfc(leggeNfc ? "Ora tocca «Scrivi sul tag» e avvicina il tag al telefono." : "Ora copia il link e scrivilo nel tag.");
     } catch (err) { statoNfc(err.message, true); } finally { q("nfc-crea").disabled = false; }
@@ -133,8 +134,8 @@ else {
     catch { statoNfc("Copia non riuscita. Riprova.", true); }
   });
   q("nfc-togli").addEventListener("click", async () => {
-    if (!confirm("Disattivare il tag? Non farà più entrare nel tuo account.")) return;
-    try { await chiamaNfc("DELETE"); link = ""; tagAttivo(false); q("nfc-pronto").hidden = true; statoNfc("Tag disattivato."); }
+    if (!confirm(fisso ? "Disattivare tutti i tag, anche il link fisso? Il link fisso non si può riattivare da qui." : "Disattivare il tag? Non farà più entrare nel tuo account.")) return;
+    try { await chiamaNfc("DELETE"); link = ""; fisso = false; tagAttivo(false); q("nfc-pronto").hidden = true; statoNfc("Tag disattivato."); }
     catch (err) { statoNfc(err.message, true); }
   });
   q("esci").addEventListener("click", async () => { await logout().catch(() => {}); esci(); });

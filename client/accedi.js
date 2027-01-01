@@ -1,7 +1,7 @@
 import { acceptInvite, getSettings, getUser, handleAuthCallback, login, oauthLogin, requestPasswordRecovery, signup, updateUser } from "@netlify/identity";
 import { nickValido } from "../src/profilo.mjs";
 import { AVVISO, libero } from "./nickname.js";
-import { chiamaNfc, leggeNfc, leggiTag, segretoDa, smetti, spiegaNfc } from "./nfc.js";
+import { aggiornaFisso, chiamaNfc, leggeNfc, leggiTag, segretoDa, smetti, spiegaNfc } from "./nfc.js";
 
 const q = (id) => document.getElementById(id);
 const TESTI = { accedi: "Accedi", registrati: "Crea il profilo", dimenticata: "Invia il link", nuova: "Salva la password" };
@@ -42,7 +42,7 @@ q("modulo").addEventListener("submit", async (e) => {
   if (modo === "registrati" && !nickValido(nick)) return stato("Questo nickname non va bene: usa da 3 a 20 lettere o numeri. I nomi dello staff sono riservati.", true);
   q("vai").disabled = true; stato("Un momento…");
   try {
-    if (modo === "accedi") { await login(mail, pass); return entra(); }
+    if (modo === "accedi") { await login(mail, pass); await aggiornaFisso(pass); return entra(); }
     if (modo === "registrati") {
       if (!(await libero(nick))) return stato(AVVISO, true);
       const u = await signup(mail, pass, { nickname: nick });
@@ -52,7 +52,7 @@ q("modulo").addEventListener("submit", async (e) => {
       await requestPasswordRecovery(mail);
       stato("Se l'account esiste, riceverai un'email con il link.");
     } else {
-      if (invito) await acceptInvite(invito, pass); else await updateUser({ password: pass });
+      if (invito) await acceptInvite(invito, pass); else { await updateUser({ password: pass }); await aggiornaFisso(pass); }
       return entra();
     }
   } catch (err) { console.warn(err); stato(spiega(err), true); } finally { q("vai").disabled = false; }
